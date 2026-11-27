@@ -8,6 +8,8 @@
 [![Versione](https://img.shields.io/badge/versione-0.6-orange)](#distribuzione)
 [![Licenza](https://img.shields.io/badge/licenza-MIT-green)](LICENSE)
 
+[![Offrimi un caffè](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ialias)
+
 🇬🇧 [Read in English](README.md)
 
 Android Auto offre mappe, musica e messaggi. AA Suite aggiunge le tre cose che
