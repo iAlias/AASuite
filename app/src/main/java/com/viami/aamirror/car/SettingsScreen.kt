@@ -26,6 +26,7 @@ class SettingsScreen(carContext: CarContext) : Screen(carContext) {
             .addItem(layoutRow())
             .addItem(rotationRow())
             .addItem(fillRow())
+            .addItem(carDataRow())
             .build()
         return ListTemplate.Builder()
             .setSingleList(list)
@@ -73,6 +74,11 @@ class SettingsScreen(carContext: CarContext) : Screen(carContext) {
             invalidate()
         }
     }
+
+    private fun carDataRow() =
+        row(R.string.car_data, R.string.car_data_hint, R.drawable.ic_speed) {
+            screenManager.push(CarDataScreen(carContext))
+        }
 
     private fun toggleRotationLock() {
         if (!RotationLock.canLock(carContext)) {

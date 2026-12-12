@@ -16,8 +16,11 @@
     <string name="menu_mirror_short">Mirroring</string>
     <string name="menu_browser_short">Browser</string>
     <string name="menu_youtube_short">YouTube</string>
+    <string name="menu_ezviz_short">EZVIZ</string>
     <string name="menu_browser">Browser web</string>
     <string name="menu_youtube">YouTube Cast</string>
+    <string name="menu_ezviz">Telecamere EZVIZ</string>
+    <string name="menu_dashboard">Cruscotto</string>
     <string name="settings_title">Impostazioni</string>
     <string name="settings_layout">Layout menu</string>
     <string name="layout_row_grid">Griglia — tocca per passare a lista</string>
@@ -35,6 +38,7 @@
     <string name="car_status_error">Permesso negato: apri l\'app sul telefono e riprova</string>
     <string name="car_confirm_on_phone">Conferma la cattura schermo sul telefono</string>
     <string name="car_accessibility_missing">Attiva il servizio Accessibility nelle impostazioni del telefono</string>
+    <string name="car_app_missing">App non trovata: installala sul telefono e riprova</string>
     <string name="car_rotation_locked">Bloccato in orizzontale</string>
     <string name="car_rotation_unlocked">Rotazione normale</string>
     <string name="car_overlay_missing">Concedi "Mostra sopra altre app" nell\'app AA Suite sul telefono</string>
@@ -51,6 +55,71 @@
     <string name="save">Salva</string>
     <string name="delete">Elimina</string>
     <string name="cancel">Annulla</string>
+
+    <string name="field_hint">Testo da scrivere nella pagina</string>
+    <string name="field_hint_secret">Password (chi è in auto può leggerla)</string>
+    <string name="site_desktop">Sito in versione computer</string>
+    <string name="site_mobile">Sito in versione telefono</string>
+
+    <!-- Scheda multimediale e widget -->
+    <string name="notification_channel_media">Riproduzione in auto</string>
+    <string name="media_idle">Premi play, poi trasmetti dal telefono</string>
+    <string name="widget_name">AA Suite: riproduzione</string>
+    <string name="widget_play">Play o pausa</string>
+    <string name="widget_back">Indietro di 10 secondi</string>
+    <string name="widget_forward">Avanti di 30 secondi</string>
+    <string name="media_card">Mostra AA Suite accanto a Maps, come app multimediale. Se in auto l\'icona di AA Suite sparisce o non apre più il menu, togli la spunta e ricollega il telefono</string>
+
+    <!-- Cruscotto: configurazione sul telefono -->
+    <string name="dashboard_section">Cruscotto: prezzo del carburante e consumo della tua auto</string>
+    <string name="btn_dashboard">Configura il cruscotto</string>
+    <string name="dashboard_setup_title">Cruscotto</string>
+    <string name="dashboard_setup_intro">La spesa del viaggio si calcola da questi tre dati e dalla velocità. Non serve nessun adattatore.</string>
+    <string name="fuel_price">Prezzo del carburante (€ al litro)</string>
+    <string name="usual_average">Consumo medio della tua auto (km con un litro). Lo trovi nel computer di bordo: se è in l/100 km, dividi 100 per quel numero. Se lo lasci vuoto, l\'app prova a ricavarlo dal carburante, quando l\'auto lo comunica</string>
+    <string name="usual_average_hint">Per esempio 15,5</string>
+    <string name="tank_litres">Capienza del serbatoio (litri)</string>
+    <string name="out_of_range">Scrivi un numero da %1$s a %2$s</string>
+    <string name="measured_average">Consumo misurato dal livello del carburante: %1$s km/l. Il cruscotto usa questo.</string>
+    <string name="last_trip">Ultimo viaggio: %1$s km, %2$s €, %3$s km/l.</string>
+    <string name="dashboard_styles">Tocca il cruscotto che vuoi vedere in auto. Li trovi tutti anche lì, con il pulsante dei tre riquadri.</string>
+    <string name="car_shares">La tua auto comunica: %1$s. Non comunica: %2$s.</string>
+    <string name="dashboard_saved">Salvato</string>
+    <string name="dashboard_needs_permission">Consenti posizione e dati dell\'auto sul telefono</string>
+    <string name="dashboard_open_phone">Apri un attimo AA Suite sul telefono per attivare il GPS</string>
+    <string name="dashboard_waiting_speed">In attesa della velocità: serve il cielo aperto</string>
+    <string name="dashboard_guessed_average">Consumo medio ipotizzato: scrivi quello vero nell\'app sul telefono</string>
+    <string name="notification_channel_trip">Viaggio in corso</string>
+    <string name="trip_notification">Conto chilometri e consumo del viaggio</string>
+
+    <!-- Due app insieme sul display dell'auto -->
+    <string name="split_pick">Quale app vuoi vedere insieme?</string>
+    <string name="split_layout">Disposizione delle due app</string>
+    <string name="split_halves">Metà e metà</string>
+    <string name="split_thirds">Grande e piccola</string>
+    <string name="split_corner_right">Riquadro a destra</string>
+    <string name="split_corner_left">Riquadro a sinistra</string>
+    <string name="split_swap">Scambia</string>
+    <string name="split_close">Chiudi la seconda</string>
+    <string name="split_in_use">In uso</string>
+
+    <!-- Dati che l'auto condivide con Android Auto -->
+    <string name="car_data">Dati della tua auto</string>
+    <string name="car_data_hint">Quali dati arrivano davvero da questa auto</string>
+    <string name="datum_model">Modello</string>
+    <string name="datum_speed">Velocità</string>
+    <string name="datum_fuel">Carburante</string>
+    <string name="datum_odometer">Contachilometri</string>
+    <string name="datum_position">Posizione dell\'auto</string>
+    <string name="datum_compass">Bussola</string>
+    <string name="datum_accelerometer">Accelerometro</string>
+    <string name="datum_gyroscope">Giroscopio</string>
+    <string name="datum_missing">L\'auto non lo comunica</string>
+    <string name="datum_range">autonomia %1$.0f km</string>
+    <string name="datum_reserve_on">riserva accesa</string>
+    <string name="datum_reserve_off">riserva spenta</string>
+    <string name="datum_gps">Posizione e velocità</string>
+    <string name="datum_gps_no_speed">Posizione, senza velocità</string>
 
     <!-- Activity di setup -->
     <string name="status_idle">Non attivo. Autorizza la cattura schermo, poi apri AA Suite sull\'auto.</string>
@@ -70,6 +139,8 @@
     <string name="accessibility_description">Consente ad AA Suite di inviare tocchi, Indietro e Home dal display dell\'auto</string>
     <string name="browser_section">Browser: apri una pagina sul display dell\'auto</string>
     <string name="btn_open_in_car">Apri nell\'auto</string>
+    <string name="btn_sign_in">Accedi dal telefono</string>
+    <string name="sign_in_needs_url">Scrivi prima l\'indirizzo del sito a cui vuoi accedere</string>
     <string name="opened_in_car">Aperto sul display dell\'auto</string>
     <string name="car_not_connected">L\'auto non è collegata: apri AA Suite → Browser web dal launcher di Android Auto</string>
     <string name="setup_instructions">Setup Android Auto (una tantum):\n1. App Android Auto → Impostazioni → tocca 10 volte "Versione" per attivare la modalità sviluppatore\n2. Menu ⋮ → Impostazioni sviluppatore → attiva "Fonti sconosciute"\n3. Impostazioni → Personalizza launcher → attiva AA Suite</string>

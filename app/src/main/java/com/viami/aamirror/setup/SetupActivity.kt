@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
@@ -77,6 +78,14 @@ class SetupActivity : ComponentActivity() {
         findViewById<Button>(R.id.btn_bookmarks).setOnClickListener {
             startActivity(Intent(this, BookmarksActivity::class.java))
         }
+        findViewById<Button>(R.id.btn_sign_in).setOnClickListener { signIn() }
+        findViewById<Button>(R.id.btn_dashboard).setOnClickListener {
+            startActivity(Intent(this, DashboardSetupActivity::class.java))
+        }
+        findViewById<CheckBox>(R.id.check_media_card).apply {
+            isChecked = MediaCard.isOn(context)
+            setOnCheckedChangeListener { _, on -> MediaCard.set(context, on) }
+        }
         findViewById<EditText>(R.id.edit_url).setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_GO) {
                 openUrlInCar(); true
@@ -105,12 +114,24 @@ class SetupActivity : ComponentActivity() {
     private fun openUrlInCar() {
         val query = findViewById<EditText>(R.id.edit_url).text.toString()
         if (query.isBlank()) return
-        if (BrowserDisplay.isAttached) {
+        if (BrowserDisplay.isOpen) {
             BrowserDisplay.loadUrl(UrlResolver.resolve(query))
             Toast.makeText(this, R.string.opened_in_car, Toast.LENGTH_SHORT).show()
         } else {
             Toast.makeText(this, R.string.car_not_connected, Toast.LENGTH_LONG).show()
         }
+    }
+
+    private fun signIn() {
+        val query = findViewById<EditText>(R.id.edit_url).text.toString()
+        if (query.isBlank()) {
+            Toast.makeText(this, R.string.sign_in_needs_url, Toast.LENGTH_LONG).show()
+            return
+        }
+        startActivity(
+            Intent(this, SignInActivity::class.java)
+                .putExtra(SignInActivity.EXTRA_URL, UrlResolver.resolve(query))
+        )
     }
 
     private fun requestCapture() {

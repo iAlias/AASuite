@@ -1,27 +1,36 @@
 package com.viami.aamirror.browser
 
 import android.annotation.SuppressLint
-import android.app.Presentation
 import android.content.Context
-import android.hardware.display.DisplayManager
-import android.hardware.display.VirtualDisplay
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import android.view.Gravity
 import android.view.InputDevice
 import android.view.MotionEvent
-import android.view.Surface
 import android.view.View
+import android.webkit.CookieManager
+import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import com.viami.aamirror.car.Pane
 import com.viami.aamirror.core.ArrowKey
+import com.viami.aamirror.core.DesktopSites
 import com.viami.aamirror.core.GesturePoint
 import com.viami.aamirror.core.KeyScroll
 import com.viami.aamirror.core.MirrorSettings
 import com.viami.aamirror.core.ScrollGesture
 import com.viami.aamirror.core.UrlResolver
 import com.viami.aamirror.core.WebViewport
+import org.json.JSONObject
 
 /** Smart-TV user agent so youtube.com/tv serves the leanback interface. */
 const val TV_USER_AGENT =
@@ -45,25 +54,50 @@ val YouTubeDisplay: WebDisplay = WebDisplay(
     scrollWithKeys = true,
 )
 
+/** The instrument cluster, a page that ships with the app. */
+val DashboardDisplay: WebDisplay = WebDisplay(
+    homeUrl = "file:///android_asset/dashboard/index.html",
+    playsMedia = false,
+    scrolls = false,
+    bridge = ::StylePicker,
+)
+
+/** A text field the user has just chosen on the page. */
+data class TextField(val value: String, val secret: Boolean)
+
 /**
- * Renders a WebView straight onto the car screen: the car Surface backs a
- * private VirtualDisplay, a Presentation shows the WebView on it, and car
- * taps/scrolls are injected into the view hierarchy as MotionEvents.
+ * A WebView as a [Pane] of the car screen. Car taps and scrolls are injected
+ * into it as MotionEvents. [bridge] makes what the page knows as "car", for
+ * pages of the app's own only.
  */
 class WebDisplay(
     private val homeUrl: String,
     private val userAgent: String? = null,
     private val logicalWidth: Int? = null,
     private val scrollWithKeys: Boolean = false,
-) {
+    private val playsMedia: Boolean = true,
+    override val scrolls: Boolean = true,
+    private val bridge: ((Context) -> Any)? = null,
+) : Pane {
 
     private val mainHandler = Handler(Looper.getMainLooper())
-    private var virtualDisplay: VirtualDisplay? = null
-    private var presentation: Presentation? = null
-    private var webView: WebView? = null
 
-    /** Survives detach/attach cycles so the page comes back after focus loss. */
-    private var currentUrl: String = homeUrl
+    /** Stays while the page inside may come and go. */
+    private var box: FrameLayout? = null
+    private var webView: WebView? = null
+    private var width = 0
+    private var height = 0
+    private var whole = true
+
+    /** A video the page shows full screen, on top of itself. */
+    private var fullscreen: View? = null
+
+    /** Told when a tap puts the cursor in a text field. */
+    var onTextField: ((TextField) -> Unit)? = null
+
+    /** Outlives the page, which comes back where it was. */
+    var currentUrl: String = homeUrl
+        private set
 
     /** State of the drag the car scroll events are being folded into. */
     private var gestureActive = false
@@ -75,75 +109,154 @@ class WebDisplay(
     private val keyScroll = KeyScroll()
     private val resetKeyScroll = Runnable { keyScroll.reset() }
 
-    val isAttached: Boolean
-        get() = presentation != null
+    val isOpen: Boolean get() = webView != null
 
-    @SuppressLint("SetJavaScriptEnabled")
-    fun attach(context: Context, surface: Surface, width: Int, height: Int, densityDpi: Int) {
-        mainHandler.post {
-            detachNow()
-            // The host paints the virtual display pixel for pixel, so its
-            // resolution must match the surface: a bigger one only crops.
-            val scalePercent = logicalWidth
-                ?.let { WebViewport.initialScalePercent(width, it) }
-                ?: 100
-            Log.i(TAG, "attach surface=${width}x$height dpi=$densityDpi scale=$scalePercent%")
-            val manager = context.getSystemService(DisplayManager::class.java)
-            val display = manager.createVirtualDisplay(
-                "AAWeb",
-                width,
-                height,
-                densityDpi,
-                surface,
-                DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION or
-                    DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY,
-            )
-            val shown = Presentation(context, display.display)
-            val web = WebView(shown.context).apply {
-                settings.javaScriptEnabled = true
-                settings.domStorageEnabled = true
-                settings.mediaPlaybackRequiresUserGesture = false
-                userAgent?.let { settings.userAgentString = it }
-                if (scalePercent != 100) {
-                    // Zoom out so the page lays itself out for a wide screen
-                    // while still being drawn on the small car surface.
-                    settings.useWideViewPort = true
-                    settings.loadWithOverviewMode = true
-                    setInitialScale(scalePercent)
-                }
-                webViewClient = object : WebViewClient() {
-                    override fun onPageFinished(view: WebView, url: String) {
-                        currentUrl = url
-                        applyVideoFit(view)
-                    }
-                }
+    override fun open(context: Context): View =
+        FrameLayout(context).also {
+            box = it
+            openPage(it)
+        }
+
+    @SuppressLint("JavascriptInterface")
+    private fun openPage(box: FrameLayout) {
+        val web = WebView(box.context).apply {
+            WebSetup.configure(this)
+            webViewClient = PageClient()
+            webChromeClient = PlayerClient(box)
+            if (logicalWidth != null) {
+                // Zoom out so the page lays itself out for a wide screen while
+                // still being drawn on a small one; 0 leaves it to the page.
+                val percent = WebViewport.initialScalePercent(
+                    resources.displayMetrics.widthPixels, logicalWidth
+                )
+                setInitialScale(if (percent == 100) 0 else percent)
             }
-            shown.setContentView(web)
-            shown.show()
-            web.loadUrl(currentUrl)
-            virtualDisplay = display
-            presentation = shown
-            webView = web
+            if (bridge != null) {
+                addJavascriptInterface(bridge.invoke(context.applicationContext), "car")
+            }
+        }
+        box.addView(web)
+        webView = web
+        addPageScripts(web)
+        load(web, currentUrl)
+        if (playsMedia) WebMedia.follow(web, first = this === YouTubeDisplay)
+    }
+
+    /**
+     * With part of the screen only, a page made for a TV stays 16:9 and
+     * leaves the rest black: its video would be no bigger anyway. It is still
+     * laid out for the width of the screen and then drawn smaller, because
+     * the zoom of an open page does not change reliably.
+     */
+    override fun resize(width: Int, height: Int, whole: Boolean) {
+        this.width = width
+        this.height = height
+        this.whole = whole
+        val web = webView ?: return
+        if (logicalWidth == null || whole) {
+            place(web, width, height, 1f)
+        } else {
+            val pageWidth = web.resources.displayMetrics.widthPixels
+            val pageHeight = pageWidth * 9 / 16
+            val scale = minOf(width.toFloat() / pageWidth, height.toFloat() / pageHeight)
+            place(web, pageWidth, pageHeight, scale)
         }
     }
 
-    fun detach() {
-        mainHandler.post { detachNow() }
+    private fun place(web: WebView, width: Int, height: Int, scale: Float) {
+        web.layoutParams = FrameLayout.LayoutParams(width, height, Gravity.CENTER)
+        web.scaleX = scale
+        web.scaleY = scale
     }
 
-    private fun detachNow() {
+    override fun close() {
+        closePage()
+        box = null
+    }
+
+    private fun closePage() {
         cancelGesture()
-        presentation?.dismiss()
-        webView?.destroy()
-        virtualDisplay?.release()
-        presentation = null
+        val web = webView ?: return
+        WebMedia.unfollow(web)
+        box?.removeAllViews()
+        web.destroy()
         webView = null
-        virtualDisplay = null
+        fullscreen = null
+    }
+
+    private fun load(web: WebView, url: String) {
+        if (userAgent != null) {
+            web.settings.userAgentString = userAgent
+        } else {
+            WebSetup.identify(web, DesktopSites.wants(url, MirrorSettings.desktopSites))
+        }
+        web.loadUrl(url)
+    }
+
+    private inner class PageClient : WebViewClient() {
+        override fun onPageFinished(view: WebView, url: String) {
+            currentUrl = url
+            applyVideoFit(view)
+            // Logins must survive Android ending the process.
+            CookieManager.getInstance().flush()
+        }
+
+        /** A page of the app's own may show others of its kind, as the gallery does. */
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
+            WebSetup.leavesTheWeb(request.url) && request.url.scheme != Uri.parse(homeUrl).scheme
+
+        /** Android ends the page's process when memory runs out; unhandled, ours goes too. */
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            Log.w(TAG, "page process gone, crashed=${detail.didCrash()}")
+            // A page that brings its own process down would do it again, forever.
+            if (detail.didCrash()) currentUrl = homeUrl
+            closePage()
+            box?.let(::openPage)
+            resize(width, height, whole)
+            return true
+        }
+    }
+
+    private inner class PlayerClient(private val root: FrameLayout) : WebChromeClient() {
+        private var callback: CustomViewCallback? = null
+
+        override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+            this.callback = callback
+            fullscreen = view
+            root.addView(view)
+        }
+
+        override fun onHideCustomView() {
+            root.removeView(fullscreen)
+            fullscreen = null
+            callback?.onCustomViewHidden()
+            callback = null
+        }
+
+        /** Streaming services need the device's DRM id; nothing else is granted. */
+        override fun onPermissionRequest(request: PermissionRequest) {
+            val drm = request.resources
+                .filter { it == PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID }
+            if (drm.isEmpty()) request.deny() else request.grant(drm.toTypedArray())
+        }
     }
 
     fun loadUrl(url: String) {
         currentUrl = url
-        mainHandler.post { webView?.loadUrl(url) }
+        mainHandler.post { webView?.let { load(it, url) } }
+    }
+
+    /** Runs [js] in the page, if it is open. */
+    fun run(js: String) {
+        mainHandler.post { webView?.evaluateJavascript(js, null) }
+    }
+
+    /** Fills in the text field the last tap chose. */
+    fun typeText(text: String) {
+        mainHandler.post {
+            val web = webView ?: return@post
+            web.evaluateJavascript(textField(web, "type", JSONObject.quote(text)), null)
+        }
     }
 
     /**
@@ -156,6 +269,10 @@ class WebDisplay(
     fun goBack() {
         mainHandler.post {
             val web = webView ?: return@post
+            if (fullscreen != null) {
+                web.evaluateJavascript("document.exitFullscreen()", null)
+                return@post
+            }
             if (web.canGoBack()) {
                 web.goBack()
                 return@post
@@ -175,15 +292,34 @@ class WebDisplay(
         mainHandler.post { webView?.let { applyVideoFit(it) } }
     }
 
-    fun tap(x: Float, y: Float) {
-        mainHandler.post {
-            val target = decorView() ?: return@post
-            finishGesture()
-            val downTime = SystemClock.uptimeMillis()
-            dispatch(target, MotionEvent.ACTION_DOWN, GesturePoint(x, y), downTime)
-            dispatch(target, MotionEvent.ACTION_UP, GesturePoint(x, y), downTime)
-        }
+    override fun tap(x: Float, y: Float) {
+        val target = box ?: return
+        finishGesture()
+        lookForTextField(x / target.width, y / target.height)
+        val downTime = SystemClock.uptimeMillis()
+        dispatch(target, MotionEvent.ACTION_DOWN, GesturePoint(x, y), downTime)
+        dispatch(target, MotionEvent.ACTION_UP, GesturePoint(x, y), downTime)
     }
+
+    /** Asks the page where the cursor is before and after a tap at ([x], [y]), 0 to 1. */
+    private fun lookForTextField(x: Float, y: Float) {
+        val web = webView ?: return
+        if (onTextField == null) return
+        web.evaluateJavascript(textField(web, "before", "null"), null)
+        mainHandler.postDelayed({
+            if (web !== webView) return@postDelayed
+            web.evaluateJavascript(textField(web, "after", "[$x,$y]")) { reply ->
+                if (reply == "null") return@evaluateJavascript
+                val field = JSONObject(reply)
+                onTextField?.invoke(
+                    TextField(field.getString("value"), field.getBoolean("secret"))
+                )
+            }
+        }, FOCUS_MS)
+    }
+
+    private fun textField(web: WebView, action: String, argument: String) =
+        "${script(web.context, "text-field.js")}('$action', $argument)"
 
     /**
      * The host reports scrolling as a stream of small distances. Replaying
@@ -191,38 +327,34 @@ class WebDisplay(
      * modern pages never scroll; folding them into one real drag lets the
      * page scroll whichever container is under the finger.
      */
-    fun scroll(distanceX: Float, distanceY: Float) {
+    override fun scroll(distanceX: Float, distanceY: Float) {
         if (scrollWithKeys) {
             pressArrowKeys(distanceX, distanceY)
             return
         }
-        mainHandler.post {
-            val target = decorView() ?: return@post
-            if (!gestureActive) beginGesture(target)
-            val step = ScrollGesture.advance(
-                fingerPoint, distanceX, distanceY, target.width, target.height
-            )
-            fingerPoint = step.point
-            dispatch(target, MotionEvent.ACTION_MOVE, fingerPoint, gestureDownTime)
-            mainHandler.removeCallbacks(liftFinger)
-            if (step.restart) {
-                // The finger reached an edge: lift it so the next event
-                // starts a fresh drag from the centre.
-                finishGesture()
-            } else {
-                mainHandler.postDelayed(liftFinger, GESTURE_IDLE_MS)
-            }
+        val target = box ?: return
+        if (!gestureActive) beginGesture(target)
+        val step = ScrollGesture.advance(
+            fingerPoint, distanceX, distanceY, target.width, target.height
+        )
+        fingerPoint = step.point
+        dispatch(target, MotionEvent.ACTION_MOVE, fingerPoint, gestureDownTime)
+        mainHandler.removeCallbacks(liftFinger)
+        if (step.restart) {
+            // The finger reached an edge: lift it so the next event
+            // starts a fresh drag from the centre.
+            finishGesture()
+        } else {
+            mainHandler.postDelayed(liftFinger, GESTURE_IDLE_MS)
         }
     }
 
     private fun pressArrowKeys(distanceX: Float, distanceY: Float) {
-        mainHandler.post {
-            val web = webView ?: return@post
-            mainHandler.removeCallbacks(resetKeyScroll)
-            mainHandler.postDelayed(resetKeyScroll, GESTURE_IDLE_MS)
-            val keys = keyScroll.advance(distanceX, distanceY)
-            if (keys.isNotEmpty()) web.evaluateJavascript(arrowKeysJs(keys), null)
-        }
+        val web = webView ?: return
+        mainHandler.removeCallbacks(resetKeyScroll)
+        mainHandler.postDelayed(resetKeyScroll, GESTURE_IDLE_MS)
+        val keys = keyScroll.advance(distanceX, distanceY)
+        if (keys.isNotEmpty()) web.evaluateJavascript(arrowKeysJs(keys), null)
     }
 
     private fun beginGesture(target: View) {
@@ -236,7 +368,7 @@ class WebDisplay(
         if (!gestureActive) return
         gestureActive = false
         mainHandler.removeCallbacks(liftFinger)
-        val target = decorView() ?: return
+        val target = box ?: return
         dispatch(target, MotionEvent.ACTION_UP, fingerPoint, gestureDownTime)
     }
 
@@ -247,14 +379,31 @@ class WebDisplay(
         keyScroll.reset()
     }
 
-    private fun decorView(): View? = presentation?.window?.decorView
-
     private fun dispatch(target: View, action: Int, point: GesturePoint, downTime: Long) {
         val event = MotionEvent.obtain(
             downTime, SystemClock.uptimeMillis(), action, point.x, point.y, 0
         ).apply { source = InputDevice.SOURCE_TOUCHSCREEN }
         target.dispatchTouchEvent(event)
         event.recycle()
+    }
+
+    /**
+     * These have to be in place before the page's own scripts run, which
+     * injecting them from a WebViewClient callback cannot guarantee.
+     */
+    private fun addPageScripts(web: WebView) {
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            Log.w(TAG, "no page scripts: Android System WebView is out of date")
+            return
+        }
+        WebViewCompat.addDocumentStartJavaScript(
+            web, script(web.context, "youtube-adblock.js"), setOf("https://*.youtube.com")
+        )
+        if (playsMedia) {
+            WebViewCompat.addDocumentStartJavaScript(
+                web, script(web.context, "media-session.js"), setOf("*")
+            )
+        }
     }
 
     /**
@@ -273,9 +422,12 @@ class WebDisplay(
         view.evaluateJavascript(js, null)
     }
 
-    private companion object {
-        const val TAG = "WebDisplay"
-        const val FIT_STYLE_ID = "aa-video-fit"
+    companion object {
+        private const val TAG = "WebDisplay"
+        private const val FIT_STYLE_ID = "aa-video-fit"
+
+        /** Time a page gets to move the cursor after a tap. */
+        private const val FOCUS_MS = 300L
 
         /**
          * The back key as the TV platforms report it: 27 is Escape (what a
@@ -283,7 +435,7 @@ class WebDisplay(
          * Tizen. Returns the route before and after, so the log says whether
          * the page actually moved.
          */
-        val BACK_KEY_JS = """
+        private val BACK_KEY_JS = """
             (function () {
               var before = location.hash;
               [27, 461, 10009].forEach(function (code) {
@@ -304,7 +456,7 @@ class WebDisplay(
          * Arrow-key presses dispatched to the focused element, so they reach
          * the page's own key handlers the way a remote's d-pad would.
          */
-        fun arrowKeysJs(keys: List<ArrowKey>): String {
+        private fun arrowKeysJs(keys: List<ArrowKey>): String {
             val list = keys.joinToString(",") { "['${it.key}',${it.keyCode}]" }
             return "(function(){var t=document.activeElement||document.body;" +
                 "[$list].forEach(function(k){['keydown','keyup'].forEach(function(type){" +
@@ -315,6 +467,6 @@ class WebDisplay(
         }
 
         /** How long after the last scroll event the finger lifts. */
-        const val GESTURE_IDLE_MS = 140L
+        private const val GESTURE_IDLE_MS = 140L
     }
 }

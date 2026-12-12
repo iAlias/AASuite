@@ -1,5 +1,6 @@
 package com.viami.aamirror.core
 
+import android.view.Surface
 import com.viami.aamirror.mirror.SurfaceTarget
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +23,9 @@ object MirrorGateway {
         dispatch(MirrorEvent.SurfaceAvailable)
     }
 
-    fun detachSurface() {
+    /** Nothing happens if another surface has taken over from [surface] already. */
+    fun detachSurface(surface: Surface) {
+        if (_surfaceTarget.value?.surface !== surface) return
         _surfaceTarget.value = null
         dispatch(MirrorEvent.SurfaceDestroyed)
     }

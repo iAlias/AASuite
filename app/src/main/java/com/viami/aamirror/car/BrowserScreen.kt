@@ -1,37 +1,36 @@
 package com.viami.aamirror.car
 
 import androidx.car.app.CarContext
-import androidx.car.app.Screen
-import androidx.car.app.model.Action
-import androidx.car.app.model.ActionStrip
-import androidx.car.app.model.CarIcon
-import androidx.car.app.model.Template
-import androidx.car.app.navigation.model.NavigationTemplate
-import androidx.core.graphics.drawable.IconCompat
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
+import androidx.car.app.CarToast
 import com.viami.aamirror.R
 import com.viami.aamirror.browser.BrowserDisplay
+import com.viami.aamirror.core.DesktopSites
+import com.viami.aamirror.core.MirrorSettings
 import com.viami.aamirror.core.UrlResolver
+import com.viami.aamirror.setup.SettingsStore
 
-class BrowserScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycleObserver {
+class BrowserScreen(carContext: CarContext) : ModeScreen(carContext, Mode.BROWSER) {
 
-    init {
-        lifecycle.addObserver(this)
-    }
+    override fun buttons() = listOf(
+        action(R.drawable.ic_back) { BrowserDisplay.goBack() },
+        action(R.drawable.ic_reload) { BrowserDisplay.reload() },
+        action(R.drawable.ic_search) { openSearch() },
+    )
 
-    override fun onStart(owner: LifecycleOwner) {
-        SurfaceRouter.setSink(WebSink.of(carContext, BrowserDisplay))
-    }
+    override fun sideButton() = action(R.drawable.ic_desktop) { switchSiteVersion() }
 
-    override fun onGetTemplate(): Template {
-        val strip = ActionStrip.Builder()
-            .addAction(action(R.drawable.ic_menu) { screenManager.pop() })
-            .addAction(action(R.drawable.ic_back) { BrowserDisplay.goBack() })
-            .addAction(action(R.drawable.ic_reload) { BrowserDisplay.reload() })
-            .addAction(action(R.drawable.ic_search) { openSearch() })
-            .build()
-        return NavigationTemplate.Builder().setActionStrip(strip).withPan().build()
+    /** Computer or phone version, remembered for the site. */
+    private fun switchSiteVersion() {
+        val url = BrowserDisplay.currentUrl
+        MirrorSettings.desktopSites = DesktopSites.toggled(url, MirrorSettings.desktopSites)
+        SettingsStore.save(carContext)
+        val desktop = DesktopSites.wants(url, MirrorSettings.desktopSites)
+        CarToast.makeText(
+            carContext,
+            carContext.getString(if (desktop) R.string.site_desktop else R.string.site_mobile),
+            CarToast.LENGTH_SHORT,
+        ).show()
+        BrowserDisplay.loadUrl(url)
     }
 
     private fun openSearch() {
@@ -41,14 +40,4 @@ class BrowserScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
             }
         )
     }
-
-    private fun action(iconRes: Int, onClick: () -> Unit): Action =
-        Action.Builder()
-            .setIcon(
-                CarIcon.Builder(
-                    IconCompat.createWithResource(carContext, iconRes)
-                ).build()
-            )
-            .setOnClickListener(onClick)
-            .build()
 }

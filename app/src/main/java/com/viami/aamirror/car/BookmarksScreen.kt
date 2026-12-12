@@ -18,9 +18,13 @@ import com.viami.aamirror.setup.BookmarkStore
 
 /**
  * Entry point of the browser mode: the favorites saved from the phone app,
- * plus free search. Picking one opens the page on the car display.
+ * plus free search. Picking one loads the page and then calls [onPicked],
+ * or shows the browser.
  */
-class BookmarksScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycleObserver {
+class BookmarksScreen(
+    carContext: CarContext,
+    private val onPicked: (() -> Unit)? = null,
+) : Screen(carContext), DefaultLifecycleObserver {
 
     init {
         lifecycle.addObserver(this)
@@ -59,7 +63,7 @@ class BookmarksScreen(carContext: CarContext) : Screen(carContext), DefaultLifec
 
     private fun open(url: String) {
         BrowserDisplay.loadUrl(UrlResolver.resolve(url))
-        screenManager.push(BrowserScreen(carContext))
+        if (onPicked != null) onPicked.invoke() else screenManager.push(BrowserScreen(carContext))
     }
 
     private fun openSearch() {

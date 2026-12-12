@@ -8,9 +8,11 @@ import androidx.car.app.model.SearchTemplate
 import androidx.car.app.model.Template
 import com.viami.aamirror.R
 
-/** Car-native keyboard input for a URL or a search query. */
+/** Car-native keyboard input: a URL, a search query, or text for the page. */
 class SearchScreen(
     carContext: CarContext,
+    private val hintRes: Int = R.string.search_hint,
+    private val initialText: String = "",
     private val onQuery: (String) -> Unit,
 ) : Screen(carContext) {
 
@@ -25,7 +27,8 @@ class SearchScreen(
         }
         return SearchTemplate.Builder(callback)
             .setHeaderAction(Action.BACK)
-            .setSearchHint(carContext.getString(R.string.search_hint))
+            .setSearchHint(carContext.getString(hintRes))
+            .setInitialSearchText(initialText)
             .setShowKeyboardByDefault(true)
             .setItemList(ItemList.Builder().build())
             .build()

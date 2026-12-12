@@ -1,0 +1,77 @@
+package com.viami.aamirror.car
+
+import androidx.car.app.CarContext
+import androidx.car.app.Screen
+import androidx.car.app.model.Action
+import androidx.car.app.model.ActionStrip
+import androidx.car.app.model.CarIcon
+import androidx.car.app.model.Template
+import androidx.car.app.navigation.model.NavigationTemplate
+import androidx.core.graphics.drawable.IconCompat
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import com.viami.aamirror.R
+import com.viami.aamirror.browser.BrowserDisplay
+import com.viami.aamirror.browser.TextField
+
+/**
+ * The buttons of the main mode. What is on the car screen below them is up
+ * to the [Stage].
+ */
+abstract class ModeScreen(carContext: CarContext, private val mode: Mode) :
+    Screen(carContext), DefaultLifecycleObserver {
+
+    init {
+        lifecycle.addObserver(this)
+    }
+
+    /** At most three, next to the one that goes back to the menu. */
+    protected abstract fun buttons(): List<Action>
+
+    /** One more, above the map controls. */
+    protected open fun sideButton(): Action? = null
+
+    override fun onCreate(owner: LifecycleOwner) = mode.prepare(carContext)
+
+    override fun onStart(owner: LifecycleOwner) {
+        Stage.show(mode)
+        // The browser may be the second app of any mode.
+        BrowserDisplay.onTextField = ::openKeyboard
+    }
+
+    final override fun onGetTemplate(): Template {
+        val strip = ActionStrip.Builder()
+            .addAction(action(R.drawable.ic_menu) { screenManager.pop() })
+        buttons().forEach(strip::addAction)
+
+        val side = ActionStrip.Builder()
+        // The host forwards drags on the surface only when the template
+        // offers pan: the button has to be there, and a listener set.
+        val pans = mode.pane.scrolls || Stage.second?.pane?.scrolls == true
+        if (pans) side.addAction(Action.PAN)
+        sideButton()?.let(side::addAction)
+        side.addAction(action(R.drawable.ic_split) {
+            screenManager.push(SplitScreen(carContext, this))
+        })
+        return NavigationTemplate.Builder()
+            .setActionStrip(strip.build())
+            .setMapActionStrip(side.build())
+            .apply { if (pans) setPanModeListener { } }
+            .build()
+    }
+
+    private fun openKeyboard(field: TextField) {
+        // Two quick taps must not open two keyboards.
+        if (screenManager.top !== this) return
+        val hint = if (field.secret) R.string.field_hint_secret else R.string.field_hint
+        screenManager.push(
+            SearchScreen(carContext, hint, field.value) { BrowserDisplay.typeText(it) }
+        )
+    }
+
+    protected fun action(icon: Int, onClick: () -> Unit): Action =
+        Action.Builder()
+            .setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext, icon)).build())
+            .setOnClickListener(onClick)
+            .build()
+}

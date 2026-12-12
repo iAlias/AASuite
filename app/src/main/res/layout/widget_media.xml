@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <TextView
+        android:id="@+id/widget_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="2"
+        android:textColor="#F2EDE1"
+        android:textSize="16sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center">
+
+        <ImageButton
+            android:id="@+id/widget_back"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="?android:selectableItemBackgroundBorderless"
+            android:contentDescription="@string/widget_back"
+            android:src="@drawable/ic_rewind" />
+
+        <ImageButton
+            android:id="@+id/widget_play"
+            android:layout_width="64dp"
+            android:layout_height="56dp"
+            android:layout_marginHorizontal="12dp"
+            android:background="?android:selectableItemBackgroundBorderless"
+            android:contentDescription="@string/widget_play"
+            android:src="@drawable/ic_play" />
+
+        <ImageButton
+            android:id="@+id/widget_forward"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="?android:selectableItemBackgroundBorderless"
+            android:contentDescription="@string/widget_forward"
+            android:src="@drawable/ic_forward" />
+    </LinearLayout>
+</LinearLayout>

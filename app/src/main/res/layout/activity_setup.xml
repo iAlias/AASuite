@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="24dp"
     android:fitsSystemWindows="true">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp">
 
     <TextView
         android:id="@+id/txt_status"
@@ -81,10 +85,35 @@
         android:text="@string/btn_open_in_car" />
 
     <Button
+        android:id="@+id/btn_sign_in"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/btn_sign_in" />
+
+    <Button
         android:id="@+id/btn_bookmarks"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/btn_bookmarks" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="@string/dashboard_section" />
+
+    <Button
+        android:id="@+id/btn_dashboard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/btn_dashboard" />
+
+    <CheckBox
+        android:id="@+id/check_media_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="@string/media_card" />
 
     <TextView
         android:layout_width="match_parent"
@@ -94,3 +123,5 @@
         android:text="@string/setup_instructions" />
 
 </LinearLayout>
+
+</ScrollView>

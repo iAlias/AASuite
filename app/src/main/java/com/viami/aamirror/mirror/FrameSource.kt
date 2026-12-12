@@ -2,7 +2,11 @@ package com.viami.aamirror.mirror
 
 import android.view.Surface
 
-data class SurfaceTarget(
+/**
+ * Where to draw. Not a data class: a surface that went away and came back
+ * has to count as a new target, even if nothing about it changed.
+ */
+class SurfaceTarget(
     val surface: Surface,
     val width: Int,
     val height: Int,

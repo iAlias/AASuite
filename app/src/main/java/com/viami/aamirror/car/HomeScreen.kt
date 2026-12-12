@@ -22,55 +22,36 @@ import com.viami.aamirror.setup.SettingsStore
 /** Root menu of AA Suite: pick a mode, or open the settings. */
 class HomeScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycleObserver {
 
-    /**
-     * One entry of the menu. Grid cells truncate long titles, so they carry
-     * a short label of their own.
-     */
-    private class Mode(
-        val titleRes: Int,
-        val shortTitleRes: Int,
-        val iconRes: Int,
-        val open: () -> Unit,
-    )
-
-    private val modes = listOf(
-        Mode(R.string.menu_mirror, R.string.menu_mirror_short, R.drawable.ic_app) {
-            screenManager.push(MirrorScreen(carContext))
-        },
-        Mode(R.string.menu_browser, R.string.menu_browser_short, R.drawable.ic_globe) {
-            screenManager.push(BookmarksScreen(carContext))
-        },
-        Mode(R.string.menu_youtube, R.string.menu_youtube_short, R.drawable.ic_cast) {
-            screenManager.push(YouTubeScreen(carContext))
-        },
-    )
-
     init {
         lifecycle.addObserver(this)
     }
 
     override fun onCreate(owner: LifecycleOwner) {
-        SurfaceRouter.register(carContext)
         SettingsStore.load(carContext)
     }
 
     override fun onStart(owner: LifecycleOwner) {
-        SurfaceRouter.setSink(null)
+        Stage.leave()
         // The settings screen may have changed the layout while we were away.
         invalidate()
     }
+
+    /** The browser starts from the favorites, every other mode right away. */
+    private fun open(mode: Mode) = screenManager.push(
+        if (mode == Mode.BROWSER) BookmarksScreen(carContext) else mode.screen(carContext)
+    )
 
     override fun onGetTemplate(): Template =
         if (MirrorSettings.menuLayout == MenuLayout.GRID) gridTemplate() else listTemplate()
 
     private fun gridTemplate(): Template {
         val items = ItemList.Builder()
-        for (mode in modes) {
+        for (mode in Mode.entries) {
             items.addItem(
                 GridItem.Builder()
-                    .setTitle(carContext.getString(mode.shortTitleRes))
-                    .setImage(icon(mode.iconRes))
-                    .setOnClickListener(mode.open)
+                    .setTitle(carContext.getString(mode.shortTitle))
+                    .setImage(icon(mode.icon))
+                    .setOnClickListener { open(mode) }
                     .build()
             )
         }
@@ -84,12 +65,12 @@ class HomeScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycleO
 
     private fun listTemplate(): Template {
         val items = ItemList.Builder()
-        for (mode in modes) {
+        for (mode in Mode.entries) {
             items.addItem(
                 Row.Builder()
-                    .setTitle(carContext.getString(mode.titleRes))
-                    .setImage(icon(mode.iconRes))
-                    .setOnClickListener(mode.open)
+                    .setTitle(carContext.getString(mode.title))
+                    .setImage(icon(mode.icon))
+                    .setOnClickListener { open(mode) }
                     .build()
             )
         }

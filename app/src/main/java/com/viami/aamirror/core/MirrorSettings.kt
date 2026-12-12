@@ -9,4 +9,12 @@ object MirrorSettings {
     /** How the car home screen lists the modes. */
     @Volatile
     var menuLayout: MenuLayout = MenuLayout.GRID
+
+    /** How a second app shares the car screen with the main one. */
+    @Volatile
+    var paneLayout: PaneLayout = PaneLayout.HALVES
+
+    /** Sites the browser opens in their computer version. */
+    @Volatile
+    var desktopSites: Set<String> = DesktopSites.DEFAULT
 }

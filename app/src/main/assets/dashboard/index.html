@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<!-- Without a minimum the page shrinks, rather than adapt, when its space does. -->
+<meta name="viewport" content="width=device-width, minimum-scale=1">
+<title>Cruscotto</title>
+<!--
+  The dashboards. DashboardPane calls show(readings) five times a second; a
+  reading nobody can give is simply missing. gallery() shows them all, to
+  choose one. common.js holds what they share, every other script is one of
+  them, in the order of the gallery: round dials, dials with figures, figures.
+
+  On the phone #scegli=Name opens the gallery and stays there; #prova=Name is
+  one picture of it.
+-->
+<style>
+  @font-face { font-family: Barlow; font-weight: 500; src: url(barlow-500.woff2); }
+  @font-face { font-family: Barlow; font-weight: 600; src: url(barlow-600.woff2); }
+  @font-face { font-family: Overpass; src: url(overpass-700.woff2); }
+  @font-face { font-family: Saira; src: url(saira-600.woff2); }
+  @font-face { font-family: Michroma; src: url(michroma-400.woff2); }
+  @font-face { font-family: Jost; src: url(jost-500.woff2); }
+  @font-face { font-family: B612; src: url(b612-700.woff2); }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #sheet, #gallery { position: absolute; top: 0; overflow: hidden; }
+  /* Layers of their own, so that what moves does not repaint the rest. */
+  #sheet > svg, canvas { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
+  text {
+    font-family: Barlow, sans-serif; font-weight: 500; fill: currentColor;
+    text-anchor: middle; font-variant-numeric: tabular-nums;
+  }
+  .digits { font-weight: 600; }
+  .left { text-anchor: start; }
+  .right { text-anchor: end; }
+  #sheet .drum { font-family: Saira, sans-serif; text-anchor: middle; }
+  #banner {
+    position: absolute; left: 0; right: 0; top: 2vh; width: fit-content; max-width: 94%; margin: auto;
+    box-sizing: border-box; padding: .4em .9em; border-radius: .5em;
+    background: #ffd23c; color: #111; text-align: center;
+    font: 600 clamp(13px, min(4.6vh, 3vw), 34px)/1.25 Barlow, sans-serif;
+  }
+  #banner:empty { display: none; }
+  #gallery { background: #202327; }
+  #gallery:empty { display: none; }
+  #gallery button {
+    position: absolute; padding: 0; border: 0; background: none; color: #fff; overflow: visible;
+    font: 600 16px Barlow, sans-serif;
+  }
+  #gallery iframe {
+    position: absolute; left: 0; top: 0; width: 800px; height: 480px; border: 0;
+    transform-origin: 0 0; pointer-events: none;
+  }
+  #gallery span { position: absolute; left: 0; right: 0; bottom: 0; white-space: nowrap; }
+  #gallery .chosen { outline: 3px solid #ffd23c; outline-offset: 2px; }
+</style>
+<div id="sheet"></div>
+<div id="banner"></div>
+<div id="gallery"></div>
+<script src="common.js"></script>
+<script src="compatto.js"></script>
+<script src="spider.js"></script>
+<script src="cronografo.js"></script>
+<script src="nastro.js"></script>
+<script src="giorno.js"></script>
+<script src="quadranti.js"></script>
+<script src="cockpit.js"></script>
+<script src="rally.js"></script>
+<script src="aereo.js"></script>
+<script src="gt.js"></script>
+<script src="cartello.js"></script>
+<script src="tassametro.js"></script>
+<script src="notte.js"></script>
+<script>start();</script>
+</html>

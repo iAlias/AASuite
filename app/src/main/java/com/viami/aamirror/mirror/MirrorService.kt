@@ -104,7 +104,7 @@ class MirrorService : LifecycleService() {
         }
         acquired.registerCallback(projectionCallback, null)
         projection = acquired
-        source = LocalScreenSource(this, acquired)
+        source = LocalScreenSource(acquired)
         BrightnessSaver.dim(this)
         MirrorGateway.dispatch(MirrorEvent.ProjectionAcquired)
         // The collector in onCreate saw source == null for the current value;

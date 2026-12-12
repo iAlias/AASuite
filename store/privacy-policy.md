@@ -1,6 +1,6 @@
 # Norme sulla privacy — AA Mirror
 
-Ultimo aggiornamento: 15 luglio 2026
+Ultimo aggiornamento: 12 dicembre 2026
 
 AA Mirror è un'applicazione sperimentale per uso personale che duplica lo
 schermo del telefono sul display Android Auto del veicolo.
@@ -26,6 +26,27 @@ dall'utente nelle impostazioni di Android, al solo scopo di inoltrare al
 telefono i comandi impartiti dal display dell'auto (tocchi, scorrimenti,
 pulsanti indietro/home). Il servizio non legge il contenuto dello schermo, non
 registra input dell'utente e non raccoglie alcuna informazione.
+
+## Dati del veicolo e posizione
+
+L'app mostra sul display dell'auto velocità, carburante, quota, direzione,
+pendenza, consumo stimato e spesa del viaggio. Legge dal veicolo, tramite Android
+Auto e solo se l'auto li condivide, modello, velocità, carburante,
+contachilometri, posizione, bussola e sensori di movimento; dal telefono, GPS e
+barometro. Velocità, carburante, contachilometri e posizione richiedono il
+consenso dell'utente. Questi dati restano sul telefono.
+
+Il GPS è usato solo mentre l'app è aperta sul display dell'auto, con qualunque
+modalità, per contare i chilometri del viaggio: in quel momento il telefono
+mostra una notifica. Le posizioni servono al calcolo del momento e **non vengono
+mai salvate né inviate**. Sul telefono restano soltanto i totali dell'ultimo
+viaggio (chilometri, litri, tempo in marcia, velocità massima), che si azzerano
+dal cruscotto.
+
+## Siti web
+
+Il browser e la modalità YouTube aprono i siti scelti dall'utente, che trattano
+i dati secondo le proprie norme. Cookie e accessi ai siti restano sul telefono.
 
 ## Contatti
 

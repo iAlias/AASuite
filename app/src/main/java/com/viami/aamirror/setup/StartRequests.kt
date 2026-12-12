@@ -28,7 +28,9 @@ object StartRequests {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra(SetupActivity.EXTRA_REQUEST_CAPTURE, true)
         try {
-            context.startActivity(activityIntent)
+            // The car context would open it on the car's hidden display,
+            // which Android 16 refuses.
+            context.applicationContext.startActivity(activityIntent)
         } catch (e: Exception) {
             Log.i(TAG, "direct activity start blocked, notification only", e)
         }

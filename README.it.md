@@ -1,21 +1,23 @@
 # AA Suite
 
-**Mirroring dello schermo, un browser web e l'interfaccia TV di YouTube sul display Android Auto dell'auto.**
+**Mirroring dello schermo, un browser web, l'interfaccia TV di YouTube, le telecamere EZVIZ e un cruscotto digitale sul display Android Auto dell'auto.**
 
 [![Piattaforma](https://img.shields.io/badge/piattaforma-Android%20Auto-3ddc84)](https://developer.android.com/training/cars)
 [![Min SDK](https://img.shields.io/badge/minSdk-26-blue)](https://apilevels.com/)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.x-7f52ff)](https://kotlinlang.org/)
-[![Versione](https://img.shields.io/badge/versione-0.6-orange)](#distribuzione)
+[![Versione](https://img.shields.io/badge/versione-0.15-orange)](#distribuzione)
 [![Licenza](https://img.shields.io/badge/licenza-MIT-green)](LICENSE)
 
 [![Offrimi un caffè](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ialias)
 
 🇬🇧 [Read in English](README.md)
 
-Android Auto offre mappe, musica e messaggi. AA Suite aggiunge le tre cose che
+Android Auto offre mappe, musica e messaggi. AA Suite aggiunge cinque cose che
 lascia deliberatamente fuori: **lo schermo del telefono**, un **browser web
-vero** e **YouTube in modalità TV**, che un passeggero comanda dal proprio
-telefono con il normale tasto "trasmetti".
+vero**, **YouTube in modalità TV**, che un passeggero comanda dal proprio
+telefono con il normale tasto "trasmetti", le **telecamere EZVIZ** e un
+**cruscotto** con velocità, consumo e spesa del viaggio, senza adattatori. Due
+di queste possono stare sullo schermo **insieme**.
 
 Funziona registrandosi come app auto di categoria *navigazione* — l'unica a cui
 viene concesso `ACCESS_SURFACE` — e da lì disegna sulla superficie dell'auto
@@ -33,7 +35,9 @@ quello che vuole.
 ## Indice
 
 - [Il menu dell'auto](#il-menu-dellauto)
-- [Le tre modalità](#le-tre-modalità)
+- [Le cinque modalità](#le-cinque-modalità)
+- [Due app insieme](#due-app-insieme)
+- [Accanto a Maps](#accanto-a-maps)
 - [Condividere un link dal secondo telefono](#condividere-un-link-dal-secondo-telefono)
 - [Impostazioni](#impostazioni)
 - [Architettura](#architettura)
@@ -59,14 +63,14 @@ l'icona ⚙ in alto a destra.
 
 ---
 
-## Le tre modalità
+## Le cinque modalità
 
 ### Mirroring schermo
 
 Porta lo schermo del telefono sul display dell'auto.
 
-- `MediaProjection` alimenta un `VirtualDisplay` che scrive direttamente sulla
-  superficie dell'auto, senza passaggi intermedi
+- `MediaProjection` alimenta un `VirtualDisplay` che scrive nella parte di
+  schermo dell'auto riservata al mirroring
 - **Tocchi e scorrimenti** fatti sul display auto vengono rimappati in coordinate
   del telefono e riprodotti come gesture reali tramite un servizio di
   accessibilità
@@ -86,6 +90,10 @@ Un browser vero e proprio renderizzato sul display dell'auto.
 - **Preferiti** modificati dal telefono e sfogliati dall'auto
 - Ricerca Google o URL diretto dalla schermata di ricerca dell'auto
 - Dal telefono si può spingere una pagina sul display dell'auto con un tocco
+- Toccando un campo di testo si apre la **tastiera dell'auto**; per gli accessi
+  c'è **Accedi dal telefono**, che condivide i cookie con il browser dell'auto
+- I siti di streaming ricevono la versione per computer (si cambia dalla barra
+  azioni), lo schermo intero HTML5 e il DRM del telefono
 
 ### YouTube Cast
 
@@ -104,11 +112,107 @@ Il telefono collegato all'auto si comporta come una **smart TV YouTube**.
   nei cookie della WebView
 - Da quel momento il tasto "trasmetti" del passeggero manda i video all'auto
 - L'audio esce dalle casse dell'auto attraverso Android Auto stesso
+- **Senza pubblicità**: uno script iniettato prima di quelli della pagina toglie
+  la programmazione degli spot dai dati letti dal player, quindi i video partono
+  subito
 
 > [!NOTE]
 > **Fuori portata:** fare da ricevitore per Netflix, Disney+ o Prime Video.
 > Quelle app parlano solo con ricevitori Chromecast certificati con DRM
 > hardware — nessuna app di terze parti può sostituirsi a loro.
+
+### Telecamere EZVIZ
+
+Con un tocco apre l'app EZVIZ sul telefono e la riporta sul display dell'auto.
+
+- EZVIZ non offre un player web utilizzabile in una `WebView`, quindi si usa
+  **l'app già sul telefono**: accesso già fatto e tutte le telecamere dell'account
+- Le telecamere si scelgono toccando il display dell'auto, come nel mirroring
+- Servono l'app EZVIZ sul telefono, il servizio di accessibilità e il telefono
+  sbloccato
+
+### Cruscotto
+
+Velocità, consumo e spesa del viaggio in dodici cruscotti, senza adattatori: il
+pulsante con i tre riquadri li mostra tutti insieme, e si tocca quello che si
+vuole. La stessa scelta c'è sul telefono, in **Configura il cruscotto**.
+
+![La schermata di scelta con i dodici cruscotti](docs/screenshots/dashboard.png)
+
+| Cruscotto | Com'è |
+|---|---|
+| **Analogici** | |
+| Spider | Roadster anni Sessanta: strumenti cromati su lamiera rossa, contatori a rulli |
+| Cronografo | Un orologio sportivo: la velocità è la lancetta rossa, il resto sta nei quadrantini |
+| Nastro | La plancia di una berlina anni Settanta, con la velocità su un nastro orizzontale |
+| Giorno | Due lancette su fondo chiaro, per quando c'è il sole |
+| **Misti** | |
+| Quadranti | Tre strumenti a lancetta con le cifre al centro: consumo, velocità e spesa |
+| Cockpit | Due scale ad angoli che si riempiono attorno alle cifre |
+| Rally | Un contagiri da corsa per la velocità e due display con spesa, strada e consumo degli ultimi 10 minuti |
+| Aereo | La strumentazione di un aereo: l'orizzonte segue la pendenza, sotto c'è la bussola |
+| **Digitali** | |
+| GT | Display da corsa: la barra si accende con il carburante che stai usando, e ci sono tutti i numeri |
+| Cartello | Un cartello stradale: bianco in città, blu fuori, verde in autostrada |
+| Tassametro | La spesa in primo piano, che sale mentre vai |
+| Notte | Quasi tutto spento: solo la velocità e poche cifre |
+
+| Dato | Da dove arriva |
+|---|---|
+| Velocità | Android Auto, altrimenti GPS dell'auto o del telefono |
+| Carburante e autonomia | Android Auto, **se l'auto li condivide** |
+| Quota e direzione | GPS dell'auto o del telefono (la quota da Android 14) |
+| Chilometri, tempo in marcia, velocità media e massima | Calcolati dalla velocità; i chilometri si correggono sul contachilometri dell'auto, **se lo condivide** |
+| Pendenza | Barometro del telefono, altrimenti la quota del GPS |
+| Consumo e spesa | **Stimati**, vedi sotto |
+
+- Sul telefono, in **Configura il cruscotto**, si scrivono il prezzo al litro, il
+  consumo medio dell'auto e la capienza del serbatoio
+- Android Auto non comunica il consumo: l'app lo stima da velocità, accelerazioni
+  e pendenza, attorno al consumo medio dell'auto, e ne ricava i centesimi al
+  chilometro di quel momento. Se l'auto condivide il livello del carburante, dopo
+  un quinto di serbatoio usa la media misurata
+- Il viaggio si conta con qualunque modalità aperta, e uno nuovo inizia dopo 30
+  minuti di sosta o con il pulsante di azzeramento
+- Se compare *Apri un attimo AA Suite sul telefono*, Android non ha ancora
+  concesso il GPS: basta aprire l'app una volta, poi resta attivo fino alla fine
+- Ogni auto condivide dati diversi: **Impostazioni → Dati della tua auto** elenca
+  quelli che arrivano davvero da quella collegata
+
+---
+
+## Due app insieme
+
+Due modalità qualsiasi possono stare sullo schermo insieme: YouTube e cruscotto,
+mirroring e browser, e così via. Il pulsante dello schermo diviso c'è in ognuna.
+
+- Si sceglie la seconda app, poi la disposizione: **metà e metà**, **grande e
+  piccola**, oppure un **riquadro** nell'angolo destro o sinistro
+- **Scambia** inverte i posti senza ricaricare nulla: il video non si interrompe
+- I tocchi arrivano all'app che sta sotto il dito
+- In poco spazio il cruscotto passa da solo a una versione ridotta, con velocità,
+  consumo e spesa
+- Vale dentro AA Suite: accanto a Maps Android Auto mostra solo la scheda
+  multimediale, vedi sotto
+
+---
+
+## Accanto a Maps
+
+Quando un'altra app prende lo schermo (Maps, la telecamera di retromarcia) la
+pagina aperta **resta viva**: l'audio continua e al ritorno si riprende da dove
+si era.
+
+- AA Suite è anche un'**app multimediale**: titolo, copertina, play/pausa e
+  avanti/indietro compaiono nella scheda accanto alla mappa, come per Spotify, e
+  rispondono ai tasti sul volante
+- C'è anche un **widget** con gli stessi comandi, per le versioni di Android Auto
+  che mostrano i widget e per la schermata del telefono
+- Lì Android Auto non ammette video: accanto alla mappa si ascolta e si comanda,
+  per guardare si torna ad AA Suite
+- Google non documenta come il launcher tratti un'app insieme di navigazione e
+  multimediale: se l'icona sparisce o non apre più il menu, la parte
+  multimediale si spegne dal telefono
 
 ---
 
@@ -156,19 +260,21 @@ rotazione è volatile per natura: riflette se l'overlay è attivo in quel moment
 
 ```mermaid
 graph TD
-    Host["Host Android Auto (display auto)"] -->|superficie + input| Router[SurfaceRouter]
-    Router --> Mirror[MirrorScreen]
-    Router --> Web["WebSink (browser, YouTube)"]
+    Host["Host Android Auto (display auto)"] -->|superficie + input| Stage["Stage — VirtualDisplay + Presentation"]
+    Stage --> Mirror[MirrorPane]
+    Stage --> Web["WebDisplay — WebView (browser, YouTube)"]
+    Stage --> Dash["DashboardPane — WebView (cruscotto)"]
     Mirror --> Service["MirrorService — MediaProjection"]
     Mirror --> A11y["Servizio accessibilità — tocchi e swipe"]
-    Web --> Display["WebDisplay — VirtualDisplay + Presentation + WebView"]
-    Share["ShareServer :8977"] --> Display
+    Dash --> Vehicle["VehicleMonitor — dati dell'auto, GPS, barometro"]
+    Share["ShareServer :8977"] --> Web
     Companion["AA Share (secondo telefono)"] -->|POST /open| Share
 ```
 
-Un solo `SurfaceCallback` è registrato per sessione: `SurfaceRouter` lo possiede
-e scambia sotto di sé la modalità attiva, perché l'host non riemette
-`onSurfaceAvailable` quando il callback cambia.
+Un solo `SurfaceCallback` è registrato per sessione: `Stage` lo possiede e mette
+sullo schermo una o due `Pane`, perché l'host non riemette `onSurfaceAvailable`
+quando il callback cambia. Le `Pane` sopravvivono alla superficie: quando l'auto
+si riprende lo schermo vanno avanti senza.
 
 ### Moduli
 
@@ -181,13 +287,16 @@ e scambia sotto di sé la modalità attiva, perché l'host non riemette
 
 | Package | Responsabilità |
 |---|---|
-| `core/` | Logica pura e testabile: calcoli di fit e fill, mappatura dei tocchi, percorso del gesto di scorrimento, viewport web, risoluzione URL, riduttore di stato del mirroring |
-| `mirror/` | Servizio in foreground, `MediaProjection`, astrazione `FrameSource`, resa a schermo pieno |
-| `car/` | Schermate della Car App Library e arbitro della superficie |
-| `browser/` | `WebDisplay`: una WebView su display virtuale, con tocco, scorrimento e indietro |
+| `core/` | Logica pura e testabile: calcoli di fit e fill, mappatura dei tocchi, percorso del gesto di scorrimento, viewport web, risoluzione URL, riduttore di stato del mirroring, disposizione delle due app, stima del consumo, pendenza |
+| `mirror/` | Servizio in foreground, `MediaProjection`, astrazione `FrameSource`, `MirrorPane` |
+| `car/` | Schermate della Car App Library e `Stage`, che divide lo schermo tra le app |
+| `browser/` | `WebDisplay`: una WebView sullo schermo dell'auto, con tocco, scorrimento e indietro; sessione multimediale e widget |
 | `input/` | Accessibilità (tocco, swipe, indietro, home), tasti media, blocco rotazione, risparmio luminosità |
 | `share/` | Server HTTP di condivisione e parsing del testo ricevuto |
-| `setup/` | Activity di configurazione sul telefono, preferiti, preferenze |
+| `setup/` | Activity di configurazione sul telefono, accesso ai siti, preferiti, preferenze |
+| `vehicle/` | Dati dell'auto e del viaggio: Android Auto, GPS, barometro |
+
+I cruscotti sono pagine SVG in `app/src/main/assets/dashboard/`, un file per stile.
 
 ### Tre cose che vale la pena sapere
 
@@ -248,6 +357,12 @@ Una tantum:
 
 ## Provare senza auto
 
+Su Windows basta un doppio clic su `prova-su-pc.cmd`: aspetta il telefono
+collegato via USB e apre il simulatore d'auto di Google, con velocità, carburante
+e contachilometri finti da comandare dalla sua finestra (`speed 20`, `fuel 60`).
+
+A mano:
+
 ```bash
 # Android Studio → SDK Manager → SDK Tools → Android Auto Desktop Head Unit
 # Sul telefono: Android Auto → Impostazioni sviluppatore → Avvia server unità principale
@@ -272,17 +387,26 @@ di Play Console e installare da lì.
 I test unitari coprono la logica pura in `core/`, senza dipendenze Android:
 geometria di fit e fill, mappatura dei tocchi dall'auto al telefono, percorso del
 gesto di scorrimento, zoom del viewport web, riduttore di stato del mirroring,
-parsing degli URL condivisi, codifica dei preferiti e gestione HTTP del server di
-condivisione.
+parsing degli URL condivisi, codifica dei preferiti, gestione HTTP del server di
+condivisione, stima del consumo, pendenza, correzione sul contachilometri,
+disposizione delle due app, conto del viaggio e del serbatoio.
 
 ```bash
 ./gradlew test
+node app/src/test/js/youtube-adblock.test.js   # il blocco pubblicità di YouTube
+node app/src/test/js/web-media.test.js         # i comandi multimediali delle pagine
 ```
 
 ## Limiti noti
 
+- **Pubblicità di YouTube:** gli spot che YouTube inserisce nel flusso video sui
+  propri server non si distinguono dal video, e un cambio nel formato dei dati di
+  YouTube può far tornare anche gli altri finché lo script non viene aggiornato
 - **YouTube Cast, tasto indietro:** servono due pressioni per uscire da un video
   — la causa non è ancora isolata
+- **Cruscotto, consumo:** è una stima. Conta le salite, non vento, carico né
+  climatizzatore, e vale quanto il consumo medio scritto sul telefono
+- **Login con Google:** Google può rifiutare l'accesso dentro una WebView
 - **Video 16:9 su display 2:1:** restano bande laterali, a meno di attivare
   *riempi schermo*, che in cambio ritaglia l'immagine
 - **Ricezione cast da Netflix, Disney+, Prime Video:** impossibile per licenze e
