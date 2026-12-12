@@ -5,12 +5,14 @@
 [![Platform](https://img.shields.io/badge/platform-Android%20Auto-3ddc84)](https://developer.android.com/training/cars)
 [![Min SDK](https://img.shields.io/badge/minSdk-26-blue)](https://apilevels.com/)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.x-7f52ff)](https://kotlinlang.org/)
-[![Version](https://img.shields.io/badge/version-0.15-orange)](#distribution)
+[![Version](https://img.shields.io/badge/version-0.16-orange)](#distribution)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [![Buy me a coffee](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ialias)
 
 🇮🇹 [Leggi in italiano](README.it.md)
+
+![A YouTube video and the Toro dashboard sharing the car display](docs/screenshots/split-thirds.jpg)
 
 Android Auto gives you maps, music and messages. AA Suite adds five things
 it deliberately leaves out: **your phone's screen**, a **real web browser**,
@@ -52,12 +54,10 @@ It works by registering as a *navigation* car app — the only category granted
 
 ## The car menu
 
-| Grid (default) | List |
-|---|---|
-| ![Car menu as a grid](docs/screenshots/home-grid.png) | ![Car menu as a list](docs/screenshots/home-list.png) |
+![The AA Suite menu on Android Auto, with the five modes](docs/screenshots/menu.png)
 
-The layout is a preference, switched from the **Settings** screen behind the ⚙
-action in the top right.
+The menu can be a **grid**, as here, or a **list**: switch it from the
+**Settings** screen behind the ⚙ action in the top right.
 
 ---
 
@@ -131,25 +131,33 @@ Speed, fuel economy and trip cost on twelve dashboards, with no adapter: the
 button with the three panes shows them all together, and you tap the one you want.
 The same choice is on the phone, under **Configura il cruscotto**.
 
-![The screen to choose from, with the twelve dashboards](docs/screenshots/dashboard.png)
+![The screen to choose from, with the twelve dashboards](docs/screenshots/dashboards.png)
+
+| Elettrica | Toro | Rossa |
+|---|---|---|
+| ![Elettrica dashboard](docs/screenshots/dashboard-elettrica.png) | ![Toro dashboard](docs/screenshots/dashboard-toro.png) | ![Rossa dashboard](docs/screenshots/dashboard-rossa.png) |
 
 | Dashboard | What it looks like |
 |---|---|
 | **Analog** | |
 | Spider | A Sixties roadster: chrome dials on red metal, counters on drums |
-| Cronografo | A sports watch: speed is the red hand, the rest sits in the small dials |
-| Nastro | The dash of a Seventies saloon, with speed on a horizontal ribbon |
 | Giorno | Two hands on a light face, for sunny days |
 | **Mixed** | |
+| Rossa | An Italian supercar: a big yellow dial between two displays, and a knob telling how you are driving |
+| Toro | All edges: speed lights a band of blades, and the figures sit in hexagons with Y-shaped lights |
 | Quadranti | Three dials with hands and figures in the middle: economy, speed and cost |
 | Cockpit | Two angular scales filling up around the figures |
 | Rally | A racing dial for speed, and two displays with cost, distance and the last 10 minutes of fuel use |
-| Aereo | An aircraft's instruments: the horizon follows the slope, with the compass below |
 | **Digital** | |
+| Elettrica | An electric car's screen: the car in its lane, the consumption graph and the trip card |
 | GT | A racing display: the bar lights up with the fuel you are burning, and every figure is there |
 | Cartello | An Italian road sign: white in town, blue outside, green on the motorway |
 | Tassametro | A taximeter: the cost comes first, and climbs as you go |
 | Notte | Almost everything off: just the speed and a few figures |
+
+Here is Quadranti, the default one, on Android Auto:
+
+![The Quadranti dashboard on Android Auto](docs/screenshots/dashboard-car.png)
 
 | Reading | Where it comes from |
 |---|---|
@@ -182,8 +190,15 @@ and the browser, and so on. Every mode has the split-screen button.
 
 - Pick the second app, then the layout: **halves**, **large and small**, or a
   **picture in the corner**, right or left
+
+| Large and small | Picture in the corner |
+|---|---|
+| ![YouTube video next to the dashboard](docs/screenshots/split-thirds.jpg) | ![YouTube video in a corner of the Rossa dashboard](docs/screenshots/split-corner.jpg) |
+
 - **Swap** trades places without reloading anything: the video goes on
 - Taps reach the app under your finger
+- Pages and the mirrored phone stay beside Android Auto's bar and buttons, not
+  below them; with *fill screen* they use the whole display instead
 - Short of room, the dashboard switches by itself to a small version with speed,
   economy and cost
 - This works inside AA Suite: next to Maps, Android Auto only shows the media
@@ -401,3 +416,5 @@ node app/src/test/js/web-media.test.js         # the pages' media controls
 ## License
 
 [MIT](LICENSE) © 2026 iAlias
+
+The video in the screenshots is *Big Buck Bunny*, © Blender Foundation, CC BY 3.0.

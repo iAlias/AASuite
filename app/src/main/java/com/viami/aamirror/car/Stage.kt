@@ -78,6 +78,9 @@ object Stage {
     /** The part of the surface the host never draws over. */
     private var stableArea: Rect? = null
 
+    /** The part it is not drawing over right now. */
+    private var freeArea: Rect? = null
+
     /** The last screen the car gave, for playing on without one. */
     private var lastScreen = CarScreen(null, 1280, 720, 160)
     private var window: Window? = null
@@ -107,6 +110,15 @@ object Stage {
         }
 
         override fun onSurfaceDestroyed(surfaceContainer: SurfaceContainer) = surfaceLost()
+
+        override fun onVisibleAreaChanged(visibleArea: Rect) {
+            // ponytail: where the host hides its buttons after a while, pages move with them.
+            // Android Auto 18 keeps them up; if one does not, shrink only after some seconds.
+            if (visibleArea == freeArea) return
+            Log.i(TAG, "free $visibleArea")
+            freeArea = visibleArea
+            refresh()
+        }
 
         override fun onStableAreaChanged(stableArea: Rect) {
             this@Stage.stableArea = stableArea
@@ -232,17 +244,19 @@ object Stage {
         val whole = FitRect(0, 0, screen.width, screen.height)
         val other = second
         val layout = MirrorSettings.paneLayout
-        val boxes = if (other == null) listOf(whole) else {
-            val free = stableArea?.takeUnless(Rect::isEmpty)
-                ?.let { FitRect(it.left, it.top, it.width(), it.height()) } ?: whole
-            layout.places(screen.width, screen.height, free, other.pane.aspect(app)).toList()
+        val alone = other == null || layout.isCorner
+        // A dashboard goes below the car's bar too, and keeps its figures clear of it by itself.
+        val reachesBelow = main == Mode.DASHBOARD || MirrorSettings.fillScreen
+        val area = if (alone && reachesBelow) whole else freeArea.orElse(whole)
+        val boxes = if (other == null) listOf(area) else {
+            layout.places(area, stableArea.orElse(area), other.pane.aspect(app)).toList()
         }
         modes.zip(boxes).forEach { (mode, box) ->
             val view = views.getOrPut(mode) {
                 mode.pane.open(window.presentation.context).also(window.root::addView)
             }
             places[mode] = box
-            mode.pane.resize(box.width, box.height, whole = other == null)
+            mode.pane.resize(box.width, box.height, whole = box == whole)
             view.layoutParams =
                 FrameLayout.LayoutParams(box.width, box.height, Gravity.TOP or Gravity.LEFT)
                     .apply { setMargins(box.x, box.y, 0, 0) }
@@ -250,6 +264,9 @@ object Stage {
         }
         other?.let { views.getValue(it).bringToFront() }
     }
+
+    private fun Rect?.orElse(other: FitRect) =
+        this?.takeUnless(Rect::isEmpty)?.let { FitRect(it.left, it.top, it.width(), it.height()) } ?: other
 
     private fun currentScreen(): CarScreen {
         val car = container.takeIf { inFront }

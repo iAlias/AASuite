@@ -5,12 +5,14 @@
 [![Piattaforma](https://img.shields.io/badge/piattaforma-Android%20Auto-3ddc84)](https://developer.android.com/training/cars)
 [![Min SDK](https://img.shields.io/badge/minSdk-26-blue)](https://apilevels.com/)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.x-7f52ff)](https://kotlinlang.org/)
-[![Versione](https://img.shields.io/badge/versione-0.15-orange)](#distribuzione)
+[![Versione](https://img.shields.io/badge/versione-0.16-orange)](#distribuzione)
 [![Licenza](https://img.shields.io/badge/licenza-MIT-green)](LICENSE)
 
 [![Offrimi un caffè](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ialias)
 
 🇬🇧 [Read in English](README.md)
+
+![Un video di YouTube e il cruscotto Toro insieme sullo schermo dell'auto](docs/screenshots/split-thirds.jpg)
 
 Android Auto offre mappe, musica e messaggi. AA Suite aggiunge cinque cose che
 lascia deliberatamente fuori: **lo schermo del telefono**, un **browser web
@@ -54,12 +56,10 @@ quello che vuole.
 
 ## Il menu dell'auto
 
-| Griglia (predefinito) | Lista |
-|---|---|
-| ![Menu a griglia](docs/screenshots/home-grid.png) | ![Menu a lista](docs/screenshots/home-list.png) |
+![Il menu di AA Suite su Android Auto, con le cinque modalità](docs/screenshots/menu.png)
 
-Il layout è una preferenza, si cambia dalla schermata **Impostazioni** dietro
-l'icona ⚙ in alto a destra.
+Il menu può essere una **griglia**, come qui, o una **lista**: si cambia dalla
+schermata **Impostazioni**, dietro l'icona ⚙ in alto a destra.
 
 ---
 
@@ -137,25 +137,33 @@ Velocità, consumo e spesa del viaggio in dodici cruscotti, senza adattatori: il
 pulsante con i tre riquadri li mostra tutti insieme, e si tocca quello che si
 vuole. La stessa scelta c'è sul telefono, in **Configura il cruscotto**.
 
-![La schermata di scelta con i dodici cruscotti](docs/screenshots/dashboard.png)
+![La schermata di scelta con i dodici cruscotti](docs/screenshots/dashboards.png)
+
+| Elettrica | Toro | Rossa |
+|---|---|---|
+| ![Cruscotto Elettrica](docs/screenshots/dashboard-elettrica.png) | ![Cruscotto Toro](docs/screenshots/dashboard-toro.png) | ![Cruscotto Rossa](docs/screenshots/dashboard-rossa.png) |
 
 | Cruscotto | Com'è |
 |---|---|
 | **Analogici** | |
 | Spider | Roadster anni Sessanta: strumenti cromati su lamiera rossa, contatori a rulli |
-| Cronografo | Un orologio sportivo: la velocità è la lancetta rossa, il resto sta nei quadrantini |
-| Nastro | La plancia di una berlina anni Settanta, con la velocità su un nastro orizzontale |
 | Giorno | Due lancette su fondo chiaro, per quando c'è il sole |
 | **Misti** | |
+| Rossa | Supercar italiana: grande strumento giallo tra due display, e un manettino che dice come stai guidando |
+| Toro | Tutto spigoli: la velocità accende una fascia di lame, i dati stanno in esagoni con le luci a Y |
 | Quadranti | Tre strumenti a lancetta con le cifre al centro: consumo, velocità e spesa |
 | Cockpit | Due scale ad angoli che si riempiono attorno alle cifre |
 | Rally | Un contagiri da corsa per la velocità e due display con spesa, strada e consumo degli ultimi 10 minuti |
-| Aereo | La strumentazione di un aereo: l'orizzonte segue la pendenza, sotto c'è la bussola |
 | **Digitali** | |
+| Elettrica | Lo schermo di un'auto elettrica: l'auto nella sua corsia, il grafico dei consumi e la scheda del viaggio |
 | GT | Display da corsa: la barra si accende con il carburante che stai usando, e ci sono tutti i numeri |
 | Cartello | Un cartello stradale: bianco in città, blu fuori, verde in autostrada |
 | Tassametro | La spesa in primo piano, che sale mentre vai |
 | Notte | Quasi tutto spento: solo la velocità e poche cifre |
+
+Ecco Quadranti, quello predefinito, su Android Auto:
+
+![Il cruscotto Quadranti su Android Auto](docs/screenshots/dashboard-car.png)
 
 | Dato | Da dove arriva |
 |---|---|
@@ -188,8 +196,15 @@ mirroring e browser, e così via. Il pulsante dello schermo diviso c'è in ognun
 
 - Si sceglie la seconda app, poi la disposizione: **metà e metà**, **grande e
   piccola**, oppure un **riquadro** nell'angolo destro o sinistro
+
+| Grande e piccola | Riquadro a sinistra |
+|---|---|
+| ![Video di YouTube accanto al cruscotto](docs/screenshots/split-thirds.jpg) | ![Video di YouTube in un riquadro sopra il cruscotto Rossa](docs/screenshots/split-corner.jpg) |
+
 - **Scambia** inverte i posti senza ricaricare nulla: il video non si interrompe
 - I tocchi arrivano all'app che sta sotto il dito
+- Le pagine e il mirroring restano accanto alla barra e ai pulsanti di Android
+  Auto, non sotto; con *riempi schermo* usano invece tutto il display
 - In poco spazio il cruscotto passa da solo a una versione ridotta, con velocità,
   consumo e spesa
 - Vale dentro AA Suite: accanto a Maps Android Auto mostra solo la scheda
@@ -415,3 +430,5 @@ node app/src/test/js/web-media.test.js         # i comandi multimediali delle pa
 ## Licenza
 
 [MIT](LICENSE) © 2026 iAlias
+
+Il video nelle schermate è *Big Buck Bunny*, © Blender Foundation, CC BY 3.0.

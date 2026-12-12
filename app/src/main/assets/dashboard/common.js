@@ -60,7 +60,8 @@ const facts = r => [
   known(r.averageKmh) && [`${number(r.averageKmh)} km/h`, 'velocità media'],
   known(r.altitude) && [`${number(r.altitude)} m`, 'quota'],
   known(r.bearing) && [compass(r.bearing), 'direzione'],
-  known(r.slope) && [`${number(r.slope * 100)}%`, 'pendenza'],
+  // The "|| 0" keeps a flat road from being shown as -0.
+  known(r.slope) && [`${number(Math.round(r.slope * 100) || 0)}%`, 'pendenza'],
   known(r.fillEuro) && [`${number(r.fillEuro)} €`, 'per il pieno'],
   known(r.odometerKm) && [`${number(r.odometerKm)} km`, 'contachilometri'],
   [`${number(r.maxKmh || 0)} km/h`, 'velocità massima'],
@@ -341,7 +342,7 @@ function start() {
     gallery();
   });
   if (STILL) {
-    for (let i = 0; i < 120; i++) past.push(5 + 3 * Math.sin(i / 5) + 3 * Math.sin(i / 1.7));
+    for (let i = 0; i < 120; i++) past.push(6 + 3 * Math.sin(i / 5) + 3 * Math.sin(i / 1.7));
     show({ ...SAMPLE, style: NAME });
     return;
   }
