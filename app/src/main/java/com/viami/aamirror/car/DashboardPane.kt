@@ -46,6 +46,9 @@ object DashboardPane : Pane by DashboardDisplay {
         }
     }
 
+    /** In a corner, a card that hides little of the map below. */
+    override fun aspect(context: Context) = 2.6f
+
     override fun open(context: Context): View {
         app = context.applicationContext
         openedMs = SystemClock.elapsedRealtime()

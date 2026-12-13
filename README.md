@@ -5,7 +5,7 @@
 [![Platform](https://img.shields.io/badge/platform-Android%20Auto-3ddc84)](https://developer.android.com/training/cars)
 [![Min SDK](https://img.shields.io/badge/minSdk-26-blue)](https://apilevels.com/)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.x-7f52ff)](https://kotlinlang.org/)
-[![Version](https://img.shields.io/badge/version-0.17-orange)](#distribution)
+[![Version](https://img.shields.io/badge/version-0.18-orange)](#distribution)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [![Buy me a coffee](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ialias)
@@ -37,6 +37,7 @@ It works by registering as a *navigation* car app — the only category granted
 - [The car menu](#the-car-menu)
 - [The five modes](#the-five-modes)
 - [Two apps at once](#two-apps-at-once)
+- [Map and dashboard](#map-and-dashboard)
 - [Next to Maps](#next-to-maps)
 - [Sharing a link with the car](#sharing-a-link-with-the-car)
 - [Settings](#settings)
@@ -203,8 +204,10 @@ Here is Quadranti, the default one, on Android Auto:
 Any two modes can share the screen: YouTube and the dashboard, screen mirroring
 and the browser, and so on. Every mode has the split-screen button.
 
-- Pick the second app, then the layout: **halves**, **large and small**, or a
-  **picture in the corner**, right or left
+- Pick the second app, then the layout: **stacked**, **halves**, **large and
+  small**, or a **picture in the corner**, right or left
+- Next to another app the dashboard keeps a layout of its own: a band at the
+  bottom to begin with
 
 | Large and small | Picture in the corner |
 |---|---|
@@ -218,6 +221,35 @@ and the browser, and so on. Every mode has the split-screen button.
   economy and cost
 - This works inside AA Suite: next to Maps, Android Auto only shows the media
   card, see below
+
+---
+
+## Map and dashboard
+
+Android Auto keeps one navigation app on screen at a time, and Maps cannot be
+embedded in another app. There are two ways to have a map and the dashboard
+together.
+
+**Inside AA Suite**, with Google's navigator (Navigation SDK): the map button on
+the dashboard opens the map with the dashboard next to it.
+
+- Three layouts from the split-screen button: **dashboard below the map**,
+  **dashboard on the right** (large and small) or a **full map** with the dashboard
+  in a corner
+- The destination is searched from the car (when parked, like any keyboard),
+  picked from the last five, or shared from the phone: from Google Maps,
+  **Share → AA Suite**, or just a written address
+- Above the map, the next turn and the arrival, drawn by Android Auto as for any
+  navigation app; the voice is Google's navigator's
+- Google's terms of use are accepted once on the phone, with the *Turn on the map
+  in the car* button
+- The build needs a Google Maps Platform key, see [Building](#building): without
+  one there is no map button
+
+**Next to Android Auto's Maps**: AA Suite's media side has a **Dashboard** item.
+Started, the card next to the map shows speed, trip cost, economy and
+temperature, with a small speedometer as artwork, refreshed every two seconds.
+Pause stops it; a video or a song takes its place.
 
 ---
 
@@ -242,6 +274,9 @@ When another app takes the screen (Maps, the reversing camera) the open page
 
 **From the phone plugged into the car**: in any app, **Share → AA Suite**. If the
 car is not connected yet, the link waits and opens as soon as it is.
+
+A place shared from Google Maps, or an address, goes to AA Suite's navigator, if
+the build has the map key (see [Map and dashboard](#map-and-dashboard)).
 
 YouTube videos open in the YouTube mode, everything else in the browser. If you
 are not signed in, YouTube first asks who is watching: tap *Watch as guest* and
@@ -323,7 +358,8 @@ when the car takes the screen back they go on without one.
 | `input/` | Accessibility (tap, swipe, back, home), media keys, rotation lock, brightness saver |
 | `share/` | Sharing from the phone, the HTTP server for the passenger's and parsing of the received text |
 | `setup/` | Phone-side setup activity, site sign-in, bookmarks, phone apps, preferences |
-| `vehicle/` | The car's and the trip's data: Android Auto, GPS, barometer, weather |
+| `navigation/` | Google's navigator: the map in the car, destinations, turns for Android Auto |
+| `vehicle/` | The car's and the trip's data: Android Auto, GPS, barometer, weather; the dashboard in the media card |
 
 The dashboards are SVG pages in `app/src/main/assets/dashboard/`, one file per style.
 
@@ -369,6 +405,14 @@ Release signing reads `keystore/keystore.properties` and its keystore, both kept
 out of version control; without them the signing config is simply skipped and
 debug builds still work.
 
+The map uses a Google Maps Platform key with the **Navigation SDK** API,
+restricted to the app (package name and SHA-1) and with a daily request cap. It
+goes in the same file, never in the repository:
+
+```properties
+mapsApiKey=YOUR_KEY
+```
+
 ## One-time phone setup
 
 1. **Android Auto** app → Settings → tap *Version* ten times to unlock developer
@@ -411,7 +455,8 @@ Unit tests cover the pure logic in `core/`, with no Android dependencies: fit an
 fill geometry, car-to-phone touch mapping, the scroll gesture path, web viewport
 zoom, the mirror state reducer, shared-URL parsing, bookmark encoding, the share
 server's HTTP handling, the fuel estimate, the slope, the odometer correction, the
-layout of the two apps, and trip and tank maths.
+layout of the two apps, trip and tank maths, and places in Google Maps links;
+also the translation of the navigator's turns for Android Auto.
 
 ```bash
 ./gradlew test
@@ -428,6 +473,11 @@ node app/src/test/js/web-media.test.js         # the pages' media controls
   cause has not been isolated yet
 - **Dashboard, consumption:** it is an estimate. It counts hills, but not wind,
   load or air conditioning, and is as good as the average typed on the phone
+- **Map, costs:** the navigator uses the key of whoever builds the app. Google
+  counts every destination: the first 1,000 a month are free, then they are paid
+- **Dashboard next to Maps:** there is one card, so music and the dashboard do not
+  fit together. Unless AA Suite was opened in the car at least once, speed and
+  the car's data may not come through
 - **Google sign-in:** Google may refuse a login made inside a WebView
 - **16:9 video on a 2:1 display:** side bars remain unless *fill screen* is on,
   which crops the picture in exchange

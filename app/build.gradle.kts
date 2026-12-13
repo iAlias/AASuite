@@ -20,8 +20,10 @@ android {
         applicationId = "com.viami.aamirror"
         minSdk = 26
         targetSdk = 36
-        versionCode = 17
-        versionName = "0.17"
+        versionCode = 18
+        versionName = "0.18"
+        // Google's navigator: without a key the map is simply not offered.
+        manifestPlaceholders["MAPS_API_KEY"] = keystoreProperties.getProperty("mapsApiKey", "")
     }
 
     signingConfigs {
@@ -45,6 +47,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
     kotlinOptions {
         jvmTarget = "17"
@@ -60,5 +63,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.webkit)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.navigation)
+    coreLibraryDesugaring(libs.desugar)
     testImplementation(libs.junit)
 }

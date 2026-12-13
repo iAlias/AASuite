@@ -133,7 +133,7 @@ object VehicleMonitor {
 
     /** What the running sources were started with. */
     private var running: List<Any>? = null
-    private var context: CarContext? = null
+    private var context: Context? = null
     private var carInfo: CarInfo? = null
     private var carSensors: CarSensors? = null
     private var store: TripStore? = null
@@ -242,8 +242,14 @@ object VehicleMonitor {
         override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) = Unit
     }
 
-    /** Starts whatever the permissions allow, if not running already. */
-    fun start(context: CarContext) {
+    /** Whether it adds up the trip, with or without the car's data. */
+    val isRunning: Boolean get() = context != null
+
+    /**
+     * Starts whatever the permissions allow, if not running already. Without
+     * the car's session, for the media card, there is only the phone's GPS.
+     */
+    fun start(context: Context) {
         config = VehicleConfig.load(context)
         val wanted = listOf(context, permissions.filter { context.holds(it) })
         if (wanted == running) {
@@ -256,7 +262,7 @@ object VehicleMonitor {
         val store = TripStore(context).also { store = it }
         trip = store.trip()
         tank = store.tank()
-        listenToCar(context)
+        if (context is CarContext) listenToCar(context)
         context.getSystemService(SensorManager::class.java).run {
             registerListener(
                 pressureListener,
@@ -274,7 +280,7 @@ object VehicleMonitor {
     }
 
     /** [owner] is who started it: a session may end after the next one has begun. */
-    fun stop(owner: CarContext) {
+    fun stop(owner: Context) {
         if (owner !== context) return
         carInfo?.let { info ->
             askCar { info.removeSpeedListener(speedListener) }
@@ -335,7 +341,7 @@ object VehicleMonitor {
         val fresh = lastFix?.let { it.ageMs() < GPS_FRESH_MS } == true
         // Kept until the session ends: once let go, it may not be given again.
         if (gpsOn && !fresh) MirrorCarAppService.holdLocation()
-        if (dashboardOpen && config.weather) {
+        if ((dashboardOpen || DashboardCard.on) && config.weather) {
             lastFix?.let { OpenMeteo.refresh(it.latitude, it.longitude) }
         }
         val now = state.value.let { if (fresh) it else it.copy(gpsKmh = null, bearing = null) }

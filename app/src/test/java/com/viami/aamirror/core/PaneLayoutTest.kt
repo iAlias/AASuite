@@ -47,8 +47,17 @@ class PaneLayoutTest {
     }
 
     @Test
+    fun `stacked the main one gets the top and most of the height`() {
+        val clear = FitRect(90, 0, 1190, 720)
+        val (main, second) = PaneLayout.STACKED.places(clear, clear, 2.6f)
+        assertEquals(FitRect(90, 0, 1190, 443), main)
+        assertEquals(FitRect(90, 447, 1190, 273), second)
+    }
+
+    @Test
     fun `survives a key it does not know`() {
         assertEquals(PaneLayout.HALVES, PaneLayout.fromKey("sottosopra"))
+        assertEquals(PaneLayout.STACKED, PaneLayout.fromKey(null, PaneLayout.STACKED))
         assertEquals(PaneLayout.CORNER_LEFT, PaneLayout.fromKey(PaneLayout.CORNER_LEFT.key))
     }
 }

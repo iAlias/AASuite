@@ -14,6 +14,10 @@ object MirrorSettings {
     @Volatile
     var paneLayout: PaneLayout = PaneLayout.HALVES
 
+    /** The same when the second is the dashboard: it suits a band or a corner. */
+    @Volatile
+    var dashboardLayout: PaneLayout = PaneLayout.STACKED
+
     /** Sites the browser opens in their computer version. */
     @Volatile
     var desktopSites: Set<String> = DesktopSites.DEFAULT

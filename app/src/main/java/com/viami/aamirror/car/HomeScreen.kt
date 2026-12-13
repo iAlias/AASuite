@@ -63,7 +63,7 @@ class HomeScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycleO
      * the car shows that many entries, or else all in a page behind one.
      */
     private fun entries(limitType: Int): List<Entry> {
-        val modes = (Mode.entries - Mode.APP).map(::entry)
+        val modes = (Mode.entries - Mode.APP - Mode.MAP).map(::entry)
         val apps = PhoneApps.chosen(carContext)
         if (apps.isEmpty()) return modes
         val limit = carContext.getCarService(ConstraintManager::class.java).getContentLimit(limitType)

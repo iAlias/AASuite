@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.service.media.MediaBrowserService
 import android.util.Log
 import com.viami.aamirror.R
+import com.viami.aamirror.vehicle.DashboardCard
 
 /**
  * Makes AA Suite a media app for Android Auto, which is what puts it in the
@@ -42,7 +43,17 @@ class WebMediaService : MediaBrowserService() {
             .setTitle(getString(R.string.menu_youtube))
             .setSubtitle(getString(R.string.media_idle))
             .build()
-        result.sendResult(mutableListOf(MediaItem(youtube, MediaItem.FLAG_PLAYABLE)))
+        val dashboard = MediaDescription.Builder()
+            .setMediaId(DashboardCard.ID)
+            .setTitle(getString(R.string.menu_dashboard))
+            .setSubtitle(getString(R.string.card_subtitle))
+            .build()
+        result.sendResult(
+            mutableListOf(
+                MediaItem(youtube, MediaItem.FLAG_PLAYABLE),
+                MediaItem(dashboard, MediaItem.FLAG_PLAYABLE),
+            )
+        )
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -88,7 +99,7 @@ class WebMediaService : MediaBrowserService() {
             }
         }
 
-        /** The page is gone. */
+        /** The page is gone, or the card paused. */
         fun rest() {
             instance?.run {
                 stopForeground(STOP_FOREGROUND_REMOVE)

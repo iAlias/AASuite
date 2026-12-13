@@ -120,6 +120,13 @@
         android:layout_height="wrap_content"
         android:text="@string/btn_dashboard" />
 
+    <Button
+        android:id="@+id/btn_nav_terms"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:text="@string/btn_nav_terms" />
+
     <CheckBox
         android:id="@+id/check_media_card"
         android:layout_width="match_parent"

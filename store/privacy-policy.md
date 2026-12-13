@@ -9,8 +9,8 @@ schermo del telefono sul display Android Auto del veicolo.
 
 AA Mirror **non raccoglie alcun dato personale** e non contiene analytics,
 pubblicità né SDK di terze parti di tracciamento. Oltre ai siti aperti
-dall'utente, l'app comunica con un solo servizio esterno, quello del meteo, con i
-limiti descritti sotto.
+dall'utente, l'app comunica con il servizio del meteo e, solo quando si usa la
+mappa, con il navigatore di Google, nei limiti descritti sotto.
 
 ## Registrazione dello schermo
 
@@ -39,8 +39,9 @@ consenso dell'utente. Questi dati restano sul telefono, tranne la posizione
 approssimata usata per il meteo.
 
 Il GPS è usato solo mentre l'app è aperta sul display dell'auto, con qualunque
-modalità, per contare i chilometri del viaggio: in quel momento il telefono
-mostra una notifica. Le posizioni servono al calcolo del momento e **non vengono
+modalità, o mentre il cruscotto è avviato nella scheda multimediale accanto a
+Maps, per contare i chilometri del viaggio: in quel momento il telefono mostra
+una notifica. Le posizioni servono al calcolo del momento e **non vengono
 mai salvate**. Sul telefono restano soltanto i totali dell'ultimo
 viaggio (chilometri, litri, tempo in marcia, velocità massima), che si azzerano
 dal cruscotto.
@@ -53,6 +54,21 @@ temperatura e cielo a Open-Meteo (open-meteo.com) e gli invia la posizione
 Come ogni sito, il servizio vede anche l'indirizzo internet da cui arriva la
 richiesta. Il meteo si disattiva sul telefono, in "Configura il cruscotto": da
 quel momento non viene inviato più nulla.
+
+## Mappa e navigazione
+
+La mappa sul display dell'auto è il navigatore di Google (Google Maps Platform,
+Navigation SDK), che si attiva accettando sul telefono le condizioni di Google.
+Mentre la mappa è aperta, il navigatore riceve la posizione del telefono e la
+destinazione scelta per calcolare il percorso e guidare. Come spiega la finestra
+delle condizioni, Google raccoglie anche posizione e percorso per migliorare
+Google Maps, senza associarli all'account o al dispositivo, secondo le proprie
+norme sulla privacy (policies.google.com/privacy). AA Mirror non conserva né
+invia altrove questi dati. Per trovare un indirizzo
+l'app usa il servizio di ricerca dei luoghi di Android, che lo invia ai server di
+Google; un link breve di Google Maps condiviso viene aperto una volta per
+leggerne il posto. Le ultime cinque destinazioni restano sul telefono, per
+sceglierle di nuovo dall'auto.
 
 ## App del telefono
 

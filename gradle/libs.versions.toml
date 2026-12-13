@@ -9,6 +9,9 @@ lifecycle = "2.8.7"
 coroutines = "1.9.0"
 webkit = "1.15.0"
 junit = "4.13.2"
+# 7.3 and later want Kotlin 2.2 and a newer Android Gradle plugin.
+navigation = "7.2.0"
+desugar = "2.0.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -20,6 +23,8 @@ androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecyc
 androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+navigation = { group = "com.google.android.libraries.navigation", name = "navigation", version.ref = "navigation" }
+desugar = { group = "com.android.tools", name = "desugar_jdk_libs_nio", version.ref = "desugar" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

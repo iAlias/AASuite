@@ -16,6 +16,7 @@ object SettingsStore {
     private const val KEY_FILL = "fillScreen"
     private const val KEY_LAYOUT = "menuLayout"
     private const val KEY_PANES = "paneLayout"
+    private const val KEY_DASHBOARD_PANES = "dashboardLayout"
     private const val KEY_DESKTOP = "desktopSites"
 
     fun load(context: Context) {
@@ -23,6 +24,8 @@ object SettingsStore {
         MirrorSettings.fillScreen = prefs.getBoolean(KEY_FILL, false)
         MirrorSettings.menuLayout = MenuLayout.fromKey(prefs.getString(KEY_LAYOUT, null))
         MirrorSettings.paneLayout = PaneLayout.fromKey(prefs.getString(KEY_PANES, null))
+        MirrorSettings.dashboardLayout =
+            PaneLayout.fromKey(prefs.getString(KEY_DASHBOARD_PANES, null), PaneLayout.STACKED)
         MirrorSettings.desktopSites =
             prefs.getStringSet(KEY_DESKTOP, null)?.toSet() ?: DesktopSites.DEFAULT
     }
@@ -33,6 +36,7 @@ object SettingsStore {
             .putBoolean(KEY_FILL, MirrorSettings.fillScreen)
             .putString(KEY_LAYOUT, MirrorSettings.menuLayout.key)
             .putString(KEY_PANES, MirrorSettings.paneLayout.key)
+            .putString(KEY_DASHBOARD_PANES, MirrorSettings.dashboardLayout.key)
             .putStringSet(KEY_DESKTOP, MirrorSettings.desktopSites)
             .apply()
     }

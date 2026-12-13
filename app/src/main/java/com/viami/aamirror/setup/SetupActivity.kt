@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.CheckBox
@@ -29,6 +30,8 @@ import com.viami.aamirror.input.BrightnessSaver
 import com.viami.aamirror.input.MirrorAccessibilityService
 import com.viami.aamirror.input.RotationLock
 import com.viami.aamirror.mirror.MirrorService
+import com.google.android.libraries.navigation.NavigationApi
+import com.viami.aamirror.navigation.Navigation
 import kotlinx.coroutines.launch
 
 class SetupActivity : ComponentActivity() {
@@ -85,6 +88,11 @@ class SetupActivity : ComponentActivity() {
         findViewById<Button>(R.id.btn_dashboard).setOnClickListener {
             startActivity(Intent(this, DashboardSetupActivity::class.java))
         }
+        findViewById<Button>(R.id.btn_nav_terms).setOnClickListener {
+            NavigationApi.showTermsAndConditionsDialog(
+                this, getString(R.string.app_name), getString(R.string.nav_terms_title),
+            ) { showNavTerms() }
+        }
         findViewById<CheckBox>(R.id.check_media_card).apply {
             isChecked = MediaCard.isOn(context)
             setOnCheckedChangeListener { _, on -> MediaCard.set(context, on) }
@@ -112,6 +120,14 @@ class SetupActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         render(MirrorGateway.state.value)
+        showNavTerms()
+    }
+
+    /** Google's map in the car needs its terms accepted here, once. */
+    private fun showNavTerms() {
+        findViewById<Button>(R.id.btn_nav_terms).visibility =
+            if (Navigation.available(this) && !NavigationApi.areTermsAccepted(application)) View.VISIBLE
+            else View.GONE
     }
 
     private fun openUrlInCar() {

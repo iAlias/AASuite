@@ -22,6 +22,7 @@ import androidx.car.app.SurfaceContainer
 import androidx.car.app.connection.CarConnection
 import com.viami.aamirror.core.FitRect
 import com.viami.aamirror.core.MirrorSettings
+import com.viami.aamirror.core.PaneLayout
 
 /** Something that can be on the car screen, alone or next to another. Main thread only. */
 interface Pane {
@@ -99,6 +100,14 @@ object Stage {
     private var watchingCar = false
 
     private val modes get() = listOfNotNull(main, second)
+
+    /** How the two share the screen; next to another app the dashboard keeps a way of its own. */
+    var layout: PaneLayout
+        get() = if (second == Mode.DASHBOARD) MirrorSettings.dashboardLayout else MirrorSettings.paneLayout
+        set(value) {
+            if (second == Mode.DASHBOARD) MirrorSettings.dashboardLayout = value
+            else MirrorSettings.paneLayout = value
+        }
 
     /** Whether anybody can see the panes. */
     val isVisible: Boolean get() = window?.surface != null
@@ -246,10 +255,10 @@ object Stage {
 
         val whole = FitRect(0, 0, screen.width, screen.height)
         val other = second
-        val layout = MirrorSettings.paneLayout
+        val layout = layout
         val alone = other == null || layout.isCorner
-        // A dashboard goes below the car's bar too, and keeps its figures clear of it by itself.
-        val reachesBelow = main == Mode.DASHBOARD || MirrorSettings.fillScreen
+        // A dashboard or a map goes below the car's bars too, and keeps clear of them by itself.
+        val reachesBelow = main == Mode.DASHBOARD || main == Mode.MAP || MirrorSettings.fillScreen
         val area = if (alone && reachesBelow) whole else freeArea.orElse(whole)
         val boxes = if (other == null) listOf(area) else {
             layout.places(area, stableArea.orElse(area), other.pane.aspect(app)).toList()

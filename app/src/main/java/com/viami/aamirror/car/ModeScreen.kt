@@ -7,6 +7,8 @@ import androidx.car.app.model.ActionStrip
 import androidx.car.app.model.CarIcon
 import androidx.car.app.model.Template
 import androidx.car.app.navigation.model.NavigationTemplate
+import androidx.car.app.navigation.model.RoutingInfo
+import androidx.car.app.navigation.model.TravelEstimate
 import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -30,6 +32,10 @@ abstract class ModeScreen(carContext: CarContext, private val mode: Mode) :
 
     /** One more, above the map controls. */
     protected open fun sideButton(): Action? = null
+
+    /** The next turn and the arrival, while guiding. */
+    protected open fun routing(): RoutingInfo? = null
+    protected open fun estimate(): TravelEstimate? = null
 
     override fun onCreate(owner: LifecycleOwner) = mode.prepare(carContext)
 
@@ -57,6 +63,8 @@ abstract class ModeScreen(carContext: CarContext, private val mode: Mode) :
             .setActionStrip(strip.build())
             .setMapActionStrip(side.build())
             .apply { if (pans) setPanModeListener { } }
+            .apply { routing()?.let(::setNavigationInfo) }
+            .apply { estimate()?.let(::setDestinationTravelEstimate) }
             .build()
     }
 

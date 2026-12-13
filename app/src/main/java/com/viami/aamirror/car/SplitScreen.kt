@@ -10,7 +10,7 @@ import androidx.car.app.model.ItemList
 import androidx.car.app.model.Template
 import androidx.core.graphics.drawable.IconCompat
 import com.viami.aamirror.R
-import com.viami.aamirror.core.MirrorSettings
+import com.viami.aamirror.navigation.Navigation
 import com.viami.aamirror.core.PaneLayout
 import com.viami.aamirror.setup.PhoneApps
 import com.viami.aamirror.setup.SettingsStore
@@ -37,7 +37,8 @@ class SplitScreen(carContext: CarContext, private val from: ModeScreen) : Screen
     private fun companions(): List<GridItem> =
         Mode.entries.filter {
             Stage.main?.goesWith(it) == true &&
-                (it != Mode.APP || PhoneApps.chosen(carContext).isNotEmpty())
+                (it != Mode.APP || PhoneApps.chosen(carContext).isNotEmpty()) &&
+                (it != Mode.MAP || Navigation.available(carContext))
         }.map { mode ->
             val pair = {
                 Stage.pair(mode)
@@ -59,6 +60,7 @@ class SplitScreen(carContext: CarContext, private val from: ModeScreen) : Screen
         }
 
     private fun arrangements(): List<GridItem> = listOf(
+        layout(PaneLayout.STACKED, R.string.split_stacked, R.drawable.ic_split_stacked),
         layout(PaneLayout.HALVES, R.string.split_halves, R.drawable.ic_split),
         layout(PaneLayout.THIRDS, R.string.split_thirds, R.drawable.ic_split_thirds),
         layout(PaneLayout.CORNER_RIGHT, R.string.split_corner_right, R.drawable.ic_corner_right),
@@ -76,9 +78,9 @@ class SplitScreen(carContext: CarContext, private val from: ModeScreen) : Screen
     )
 
     private fun layout(layout: PaneLayout, title: Int, icon: Int) = item(
-        title, icon, inUse = layout == MirrorSettings.paneLayout,
+        title, icon, inUse = layout == Stage.layout,
     ) {
-        MirrorSettings.paneLayout = layout
+        Stage.layout = layout
         SettingsStore.save(carContext)
         Stage.refresh()
         screenManager.pop()

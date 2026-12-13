@@ -12,6 +12,7 @@ import android.os.Looper
 import android.util.Log
 import android.webkit.WebView
 import com.viami.aamirror.R
+import com.viami.aamirror.vehicle.DashboardCard
 import com.viami.aamirror.car.Mode
 import com.viami.aamirror.car.Stage
 import java.net.URL
@@ -46,6 +47,9 @@ object WebMedia {
 
     var playing = false
         private set
+
+    /** The dashboard's figures in place of a page's, while the card shows it. */
+    private var card: List<Any>? = null
 
     /** What is or was playing, or null when no page has played anything. */
     var title: String? = null
@@ -94,9 +98,25 @@ object WebMedia {
         WebMediaService.rest()
     }
 
-    fun playPause() = if (playing) pause() else play()
+    fun playPause() = if (playing || card != null) pause() else play()
+
+    fun showCard(title: String, subtitle: String, art: Bitmap) {
+        session(app).isActive = true
+        card = listOf(title, subtitle, art)
+        publish(-1, 0)
+    }
+
+    fun hideCard() {
+        card = null
+        publish(-1, 0)
+        if (page == null) WebMediaService.rest()
+    }
 
     fun play() {
+        if (DashboardCard.chosen) {
+            DashboardCard.start(app)
+            return
+        }
         if (page == null) {
             // Asked from the media card, with Maps or another app in front.
             Stage.openUnseen(app, Mode.YOUTUBE)
@@ -105,7 +125,10 @@ object WebMedia {
         }
     }
 
-    fun pause() = run("document.querySelectorAll('video,audio').forEach(function(m){m.pause();});")
+    fun pause() {
+        if (card != null) DashboardCard.stop()
+        else run("document.querySelectorAll('video,audio').forEach(function(m){m.pause();});")
+    }
 
     /** The next video where the site has one, else further on in this one. */
     fun next() = skip("nexttrack", FORWARD_S)
@@ -145,6 +168,7 @@ object WebMedia {
         title = info.getString("title")
         loadArt(info.getString("art"))
         if (starts) {
+            DashboardCard.stop(forget = true)
             session?.isActive = true
             WebMediaService.hold(app)
         }
@@ -153,6 +177,8 @@ object WebMedia {
 
     private fun publish(durationMs: Long, positionMs: Long, artist: String = "") {
         val session = session ?: return
+        val card = card
+        val playing = playing || card != null
         session.setPlaybackState(
             PlaybackState.Builder()
                 .setActions(
@@ -171,21 +197,22 @@ object WebMedia {
                 .build()
         )
         // The position moves at every look, the rest hardly ever.
-        val details = listOf(playing, title, artist, durationMs, art)
+        val details = listOf(playing, title, artist, durationMs, art, card)
         if (details == published) return
         published = details
         session.setMetadata(
             MediaMetadata.Builder()
                 .putString(
                     MediaMetadata.METADATA_KEY_TITLE,
-                    title ?: app.getString(R.string.menu_youtube),
+                    card?.get(0) as String? ?: title ?: app.getString(R.string.menu_youtube),
                 )
                 .putString(
                     MediaMetadata.METADATA_KEY_ARTIST,
-                    if (title == null) app.getString(R.string.media_idle) else artist,
+                    card?.get(1) as String?
+                        ?: if (title == null) app.getString(R.string.media_idle) else artist,
                 )
                 .putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs)
-                .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art)
+                .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, card?.get(2) as Bitmap? ?: art)
                 .build()
         )
         WebMediaWidget.refresh(app)
@@ -211,7 +238,12 @@ object WebMedia {
 
     private object Buttons : MediaSession.Callback() {
         override fun onPlay() = play()
-        override fun onPlayFromMediaId(mediaId: String?, extras: Bundle?) = play()
+        override fun onPlayFromMediaId(mediaId: String?, extras: Bundle?) {
+            if (mediaId == DashboardCard.ID) DashboardCard.start(app) else {
+                DashboardCard.stop(forget = true)
+                play()
+            }
+        }
 
         /** "Play AA Suite" by voice; a title to look for is ignored. */
         override fun onPlayFromSearch(query: String?, extras: Bundle?) = play()

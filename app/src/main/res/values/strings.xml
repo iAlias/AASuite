@@ -109,6 +109,25 @@
     <!-- Due app insieme sul display dell'auto -->
     <string name="split_pick">Quale app vuoi vedere insieme?</string>
     <string name="split_layout">Disposizione delle due app</string>
+    <string name="split_stacked">Sopra e sotto</string>
+    <string name="menu_map">Mappa</string>
+    <string name="card_subtitle">Velocità, spesa e consumo accanto alla mappa</string>
+    <string name="card_no_speed">In attesa della velocità</string>
+    <string name="places_title">Dove vuoi andare?</string>
+    <string name="places_search">Cerca un indirizzo o un posto</string>
+    <string name="places_hint">Indirizzo, città o nome del posto</string>
+    <string name="places_none">Non ho trovato niente: prova a scriverlo in un altro modo</string>
+    <string name="nav_terms">Accetta le condizioni di Google nell\'app AA Suite sul telefono</string>
+    <string name="nav_key">La chiave del navigatore Google non è valida</string>
+    <string name="nav_location">Consenti la posizione ad AA Suite sul telefono</string>
+    <string name="nav_network">Il navigatore Google non risponde: controlla la connessione</string>
+    <string name="nav_no_route">Non trovo una strada per arrivarci</string>
+    <string name="nav_route_failed">Il percorso non è arrivato: riprova tra poco</string>
+    <string name="btn_nav_terms">Attiva la mappa in auto (condizioni di Google)</string>
+    <string name="nav_terms_title">Navigatore in AA Suite</string>
+    <string name="share_looking">Cerco il posto…</string>
+    <string name="share_no_place">Non trovo questo posto</string>
+    <string name="share_place_sent">Ti porto lì: guarda il display dell\'auto</string>
     <string name="split_halves">Metà e metà</string>
     <string name="split_thirds">Grande e piccola</string>
     <string name="split_corner_right">Riquadro a destra</string>

@@ -11,8 +11,11 @@ import com.viami.aamirror.browser.BrowserDisplay
 import com.viami.aamirror.browser.YouTubeDisplay
 import com.viami.aamirror.core.UrlResolver
 import com.viami.aamirror.core.YouTubeLink
+import com.viami.aamirror.core.Place
+import com.viami.aamirror.navigation.Navigation
 import com.viami.aamirror.share.ShareInbox
 import com.viami.aamirror.share.ShareServer
+import com.viami.aamirror.vehicle.DashboardCard
 import com.viami.aamirror.vehicle.VehicleMonitor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -30,12 +33,19 @@ class MirrorSession : Session(), DefaultLifecycleObserver {
         owner.lifecycle.coroutineScope.launch(Dispatchers.Main) {
             ShareInbox.links.collect(::open)
         }
+        owner.lifecycle.coroutineScope.launch(Dispatchers.Main) {
+            ShareInbox.places.collect(::guide)
+        }
+        Navigation.attach(carContext)
         shareServer.start()
     }
 
     override fun onDestroy(owner: LifecycleOwner) {
         shareServer.stop()
+        Navigation.detach(carContext)
         VehicleMonitor.stop(carContext)
+        // The dashboard next to Google Maps goes on, with the phone's GPS only.
+        if (DashboardCard.on) VehicleMonitor.start(carContext.applicationContext)
         Stage.unregister(carContext)
     }
 
@@ -50,6 +60,15 @@ class MirrorSession : Session(), DefaultLifecycleObserver {
         val manager = carContext.getCarService(ScreenManager::class.java)
         manager.popToRoot()
         manager.push(mode.screen(carContext))
+    }
+
+    /** A place shared from the phone: the map comes to the front and guides there. */
+    private fun guide(place: Place) {
+        Navigation.go(carContext, place)
+        if (Stage.isShowing(Mode.MAP)) return
+        val manager = carContext.getCarService(ScreenManager::class.java)
+        manager.popToRoot()
+        manager.push(MapScreen(carContext))
     }
 
     /**

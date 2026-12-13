@@ -2,6 +2,7 @@ package com.viami.aamirror.car
 
 import androidx.car.app.CarContext
 import com.viami.aamirror.R
+import com.viami.aamirror.navigation.MapPane
 import com.viami.aamirror.browser.BrowserDisplay
 import com.viami.aamirror.browser.YouTubeDisplay
 import com.viami.aamirror.mirror.MirrorPane
@@ -46,6 +47,12 @@ enum class Mode(
     DASHBOARD(
         R.string.menu_dashboard, R.string.menu_dashboard, R.drawable.ic_speed,
         DashboardPane, { DashboardScreen(it) },
+    ),
+
+    // Google's navigator, opened from the dashboard: there is no room in the menu.
+    MAP(
+        R.string.menu_map, R.string.menu_map, R.drawable.ic_map,
+        MapPane, { MapScreen(it) },
     );
 
     /** There is one phone screen, and one page per web mode. */
