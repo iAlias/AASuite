@@ -16,6 +16,8 @@
     tone: { font: 'Barlow', ink: '#7dffb0', dim: '#4c9c6c', hot: '#ff6a1f', face: '#000' },
     hands: { speed: { max: 240, read: r => r.kmh } },
 
+    weather: w => [w / 2, 470, 26, 'dim'],
+
     build(w) {
       const x = w / 2, y = TOP + RADIUS;
       middle = x;

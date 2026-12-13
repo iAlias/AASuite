@@ -14,6 +14,8 @@
     tone: { font: 'Saira', ink: '#fff', dim: '#9aa1a6', hot: YELLOW, face: '#060607' },
     hands: { speed: { max: 220, read: r => r.kmh } },
 
+    weather: w => [dial.x + dial.r + 42, 336, 20, 'dark left'],
+
     build(w) {
       const r = 222, x = Math.max(r + 14, w * .5 - 320);
       dial = { x, y: 240, r, from: -140, to: 110, max: 220 };

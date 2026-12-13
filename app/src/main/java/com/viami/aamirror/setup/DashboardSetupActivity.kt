@@ -9,6 +9,7 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -65,6 +66,11 @@ class DashboardSetupActivity : ComponentActivity() {
         val average = number(R.string.usual_average, config.kmPerLitre)
         average.setHint(R.string.usual_average_hint)
         val tank = number(R.string.tank_litres, config.tankLitres)
+        val weather = CheckBox(this).apply {
+            setText(R.string.dashboard_weather)
+            isChecked = config.weather
+        }
+        form.addView(weather)
         form.addView(
             Button(this).apply {
                 setText(R.string.save)
@@ -78,7 +84,12 @@ class DashboardSetupActivity : ComponentActivity() {
                     }
                     // Loaded again: the style may have been chosen meanwhile.
                     val saved = VehicleConfig.load(this@DashboardSetupActivity)
-                    save(saved.copy(euroPerLitre = euro, kmPerLitre = usual, tankLitres = litres))
+                    save(
+                        saved.copy(
+                            euroPerLitre = euro, kmPerLitre = usual, tankLitres = litres,
+                            weather = weather.isChecked,
+                        )
+                    )
                 }
             }
         )

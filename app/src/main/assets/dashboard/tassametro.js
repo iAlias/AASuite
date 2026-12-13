@@ -5,6 +5,8 @@ STYLES.push({
   ground: '#17181a',
   tone: { font: 'Barlow', ink: '#ff5a48', dim: '#c9cbd0', hot: '#ff3220', face: '#0d0403' },
 
+  weather: w => [16 + Math.round((w - 48) * .58) - 16, 61, 24, 'right name'],
+
   build(w) {
     const gap = 16, fareBox = Math.round((w - 3 * gap) * .58), speedBox = w - 3 * gap - fareBox;
     const glass = (x, y, width, height, label) => `

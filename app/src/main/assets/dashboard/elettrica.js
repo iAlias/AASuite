@@ -23,6 +23,8 @@
     tone: { font: 'Jost', ink: INK, dim: DIM, hot: BLUE, face: '#fff' },
     hands: { flow: { max: FLAT_OUT, read: r => r.litresPerHour } },
 
+    weather: w => [clamp(w * .42, 330, 480) / 2, 216, 20, 'dim'],
+
     build(w) {
       const side = clamp(w * .42, 330, 480), x = side / 2, edge = 16;
       const card = { x: side, w: w - side - edge };

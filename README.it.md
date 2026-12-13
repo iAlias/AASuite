@@ -5,7 +5,7 @@
 [![Piattaforma](https://img.shields.io/badge/piattaforma-Android%20Auto-3ddc84)](https://developer.android.com/training/cars)
 [![Min SDK](https://img.shields.io/badge/minSdk-26-blue)](https://apilevels.com/)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.x-7f52ff)](https://kotlinlang.org/)
-[![Versione](https://img.shields.io/badge/versione-0.16-orange)](#distribuzione)
+[![Versione](https://img.shields.io/badge/versione-0.17-orange)](#distribuzione)
 [![Licenza](https://img.shields.io/badge/licenza-MIT-green)](LICENSE)
 
 [![Offrimi un caffè](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ialias)
@@ -40,7 +40,7 @@ quello che vuole.
 - [Le cinque modalità](#le-cinque-modalità)
 - [Due app insieme](#due-app-insieme)
 - [Accanto a Maps](#accanto-a-maps)
-- [Condividere un link dal secondo telefono](#condividere-un-link-dal-secondo-telefono)
+- [Condividere un link con l'auto](#condividere-un-link-con-lauto)
 - [Impostazioni](#impostazioni)
 - [Architettura](#architettura)
 - [Requisiti](#requisiti)
@@ -131,6 +131,16 @@ Con un tocco apre l'app EZVIZ sul telefono e la riporta sul display dell'auto.
 - Servono l'app EZVIZ sul telefono, il servizio di accessibilità e il telefono
   sbloccato
 
+### App del telefono
+
+Le app che usi di più si aprono dal menu dell'auto con un tocco, come EZVIZ.
+
+- Si scelgono sul telefono, in **Scegli le app**
+- Compaiono nel menu una per una; se sono più di quante l'auto ne mostra, stanno
+  tutte dietro la voce **App**
+- Si vedono e si comandano come nel mirroring, quindi servono il servizio di
+  accessibilità e il telefono sbloccato
+
 ### Cruscotto
 
 Velocità, consumo e spesa del viaggio in dodici cruscotti, senza adattatori: il
@@ -172,6 +182,7 @@ Ecco Quadranti, quello predefinito, su Android Auto:
 | Quota e direzione | GPS dell'auto o del telefono (la quota da Android 14) |
 | Chilometri, tempo in marcia, velocità media e massima | Calcolati dalla velocità; i chilometri si correggono sul contachilometri dell'auto, **se lo condivide** |
 | Pendenza | Barometro del telefono, altrimenti la quota del GPS |
+| Temperatura e cielo | [Open-Meteo](https://open-meteo.com), ogni 10 minuti |
 | Consumo e spesa | **Stimati**, vedi sotto |
 
 - Sul telefono, in **Configura il cruscotto**, si scrivono il prezzo al litro, il
@@ -180,6 +191,10 @@ Ecco Quadranti, quello predefinito, su Android Auto:
   e pendenza, attorno al consumo medio dell'auto, e ne ricava i centesimi al
   chilometro di quel momento. Se l'auto condivide il livello del carburante, dopo
   un quinto di serbatoio usa la media misurata
+- Da 3 °C in giù il cruscotto avvisa che può esserci **ghiaccio**. È la temperatura
+  prevista per la zona, non quella misurata dall'auto
+- Per il meteo la posizione, arrotondata a circa 1 km, va a Open-Meteo, senza
+  nome né account. Si spegne in **Configura il cruscotto**
 - Il viaggio si conta con qualunque modalità aperta, e uno nuovo inizia dopo 30
   minuti di sosta o con il pulsante di azzeramento
 - Se compare *Apri un attimo AA Suite sul telefono*, Android non ha ancora
@@ -231,10 +246,16 @@ si era.
 
 ---
 
-## Condividere un link dal secondo telefono
+## Condividere un link con l'auto
 
-Un passeggero può mandare qualsiasi link al display dell'auto tramite la normale
-condivisione di Android.
+**Dal telefono collegato all'auto**: in qualsiasi app, **Condividi → AA Suite**. Se
+l'auto non è ancora collegata, il link aspetta e si apre appena lo è.
+
+I video di YouTube si aprono nella modalità YouTube, tutto il resto nel browser.
+Se non hai fatto l'accesso, YouTube prima chiede chi guarda: tocca *Guarda come
+ospite* e il video parte.
+
+**Dal telefono di un passeggero** la stessa cosa si fa con AA Share:
 
 ```mermaid
 sequenceDiagram
@@ -307,9 +328,9 @@ si riprende lo schermo vanno avanti senza.
 | `car/` | Schermate della Car App Library e `Stage`, che divide lo schermo tra le app |
 | `browser/` | `WebDisplay`: una WebView sullo schermo dell'auto, con tocco, scorrimento e indietro; sessione multimediale e widget |
 | `input/` | Accessibilità (tocco, swipe, indietro, home), tasti media, blocco rotazione, risparmio luminosità |
-| `share/` | Server HTTP di condivisione e parsing del testo ricevuto |
-| `setup/` | Activity di configurazione sul telefono, accesso ai siti, preferiti, preferenze |
-| `vehicle/` | Dati dell'auto e del viaggio: Android Auto, GPS, barometro |
+| `share/` | Condivisione dal telefono, server HTTP per quello del passeggero e parsing del testo ricevuto |
+| `setup/` | Activity di configurazione sul telefono, accesso ai siti, preferiti, app del telefono, preferenze |
+| `vehicle/` | Dati dell'auto e del viaggio: Android Auto, GPS, barometro, meteo |
 
 I cruscotti sono pagine SVG in `app/src/main/assets/dashboard/`, un file per stile.
 

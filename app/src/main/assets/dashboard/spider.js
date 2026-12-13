@@ -46,6 +46,8 @@
       euro: { max: 99999, read: r => r.tripEuro },
     },
 
+    weather: w => [w - 14, 30, 15, 'right faded'],
+
     build(w) {
       dials = place(w);
       const { speed, eco, fuel, cost } = dials;

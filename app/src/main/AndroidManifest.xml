@@ -24,9 +24,12 @@
         android:name="android.hardware.location.gps"
         android:required="false" />
 
-    <!-- Without this, Android 11+ hides the EZVIZ app from us. -->
+    <!-- Without this, Android 11+ hides the phone's other apps from us. -->
     <queries>
-        <package android:name="com.ezviz" />
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <!-- Ignored: voice search by title, which no mode of the app can do. -->
@@ -113,6 +116,24 @@
             android:name=".setup.DashboardSetupActivity"
             android:exported="false"
             android:label="@string/dashboard_setup_title" />
+
+        <activity
+            android:name=".setup.PhoneAppsActivity"
+            android:exported="false"
+            android:label="@string/phone_apps_title" />
+
+        <activity
+            android:name=".share.ShareActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name=".setup.SetupActivity"

@@ -117,6 +117,8 @@ object VehicleMonitor {
     val permissions =
         listOf(CAR_SPEED, CAR_FUEL, CAR_MILEAGE, Manifest.permission.ACCESS_FINE_LOCATION)
 
+    fun missingPermissions(context: Context) = permissions.filterNot { context.holds(it) }
+
     private val mutableState = MutableStateFlow(VehicleState())
     val state: StateFlow<VehicleState> = mutableState
 
@@ -333,6 +335,9 @@ object VehicleMonitor {
         val fresh = lastFix?.let { it.ageMs() < GPS_FRESH_MS } == true
         // Kept until the session ends: once let go, it may not be given again.
         if (gpsOn && !fresh) MirrorCarAppService.holdLocation()
+        if (dashboardOpen && config.weather) {
+            lastFix?.let { OpenMeteo.refresh(it.latitude, it.longitude) }
+        }
         val now = state.value.let { if (fresh) it else it.copy(gpsKmh = null, bearing = null) }
         val measured = tank.kmPerLitre(config.tankLitres)
         val usual = measured ?: config.kmPerLitre ?: now.averageFromRange()

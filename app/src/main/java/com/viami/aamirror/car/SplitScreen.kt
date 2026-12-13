@@ -12,6 +12,7 @@ import androidx.core.graphics.drawable.IconCompat
 import com.viami.aamirror.R
 import com.viami.aamirror.core.MirrorSettings
 import com.viami.aamirror.core.PaneLayout
+import com.viami.aamirror.setup.PhoneApps
 import com.viami.aamirror.setup.SettingsStore
 
 /**
@@ -34,20 +35,25 @@ class SplitScreen(carContext: CarContext, private val from: ModeScreen) : Screen
     }
 
     private fun companions(): List<GridItem> =
-        Mode.entries.filter { Stage.main?.goesWith(it) == true }.map { mode ->
+        Mode.entries.filter {
+            Stage.main?.goesWith(it) == true &&
+                (it != Mode.APP || PhoneApps.chosen(carContext).isNotEmpty())
+        }.map { mode ->
+            val pair = {
+                Stage.pair(mode)
+                mode.prepare(carContext)
+                screenManager.pop()
+            }
             item(mode.shortTitle, mode.icon) {
-                if (mode == Mode.BROWSER) {
-                    screenManager.push(
-                        BookmarksScreen(carContext) {
-                            Stage.pair(mode)
-                            screenManager.pop()
-                        }
-                    )
+                // These ask for a site or an app first.
+                val choice = when (mode) {
+                    Mode.BROWSER -> BookmarksScreen(carContext, pair)
+                    Mode.APP -> PhoneAppsScreen(carContext, pair)
+                    else -> null
+                }
+                if (choice == null) pair() else {
+                    screenManager.push(choice)
                     screenManager.remove(this)
-                } else {
-                    Stage.pair(mode)
-                    mode.prepare(carContext)
-                    screenManager.pop()
                 }
             }
         }

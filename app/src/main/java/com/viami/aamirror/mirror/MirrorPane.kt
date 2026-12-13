@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
  * The phone screen as a [Pane] of the car screen. With [launchPackage] it
  * also opens that app on the phone, so one tap on the menu leads straight to it.
  */
-class MirrorPane(private val launchPackage: String? = null) :
+class MirrorPane(var launchPackage: String? = null) :
     Pane, SurfaceHolder.Callback, DisplayManager.DisplayListener {
 
     private lateinit var app: Context
@@ -65,10 +65,12 @@ class MirrorPane(private val launchPackage: String? = null) :
         displays().registerDisplayListener(this, Handler(Looper.getMainLooper()))
         scope = MainScope().also { scope ->
             scope.launch { MirrorGateway.state.collect(::tell) }
-            if (launchPackage != null) scope.launch {
-                // Any earlier and the app would cover the capture request.
-                MirrorGateway.state.first { it.projection == ProjectionStatus.ACTIVE }
-                launchPhoneApp(launchPackage)
+            launchPackage?.let { name ->
+                scope.launch {
+                    // Any earlier and the app would cover the capture request.
+                    MirrorGateway.state.first { it.projection == ProjectionStatus.ACTIVE }
+                    launchPhoneApp(name)
+                }
             }
         }
         return FrameLayout(context).apply {

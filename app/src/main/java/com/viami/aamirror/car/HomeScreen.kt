@@ -3,6 +3,7 @@ package com.viami.aamirror.car
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
 import androidx.car.app.model.Action
+import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.model.ActionStrip
 import androidx.car.app.model.CarIcon
 import androidx.car.app.model.GridItem
@@ -17,6 +18,7 @@ import androidx.lifecycle.LifecycleOwner
 import com.viami.aamirror.R
 import com.viami.aamirror.core.MenuLayout
 import com.viami.aamirror.core.MirrorSettings
+import com.viami.aamirror.setup.PhoneApps
 import com.viami.aamirror.setup.SettingsStore
 
 /** Root menu of AA Suite: pick a mode, or open the settings. */
@@ -36,22 +38,56 @@ class HomeScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycleO
         invalidate()
     }
 
-    /** The browser starts from the favorites, every other mode right away. */
-    private fun open(mode: Mode) = screenManager.push(
-        if (mode == Mode.BROWSER) BookmarksScreen(carContext) else mode.screen(carContext)
+    private class Entry(
+        val title: String,
+        val shortTitle: String,
+        val icon: CarIcon,
+        val open: () -> Unit,
     )
+
+    /** The browser starts from the favorites, every other mode right away. */
+    private fun entry(mode: Mode) = Entry(
+        carContext.getString(mode.title), carContext.getString(mode.shortTitle), icon(mode.icon),
+    ) {
+        screenManager.push(
+            when (mode) {
+                Mode.BROWSER -> BookmarksScreen(carContext)
+                Mode.APP -> PhoneAppsScreen(carContext)
+                else -> mode.screen(carContext)
+            }
+        )
+    }
+
+    /**
+     * The modes, then the phone's apps chosen for the car: each on its own if
+     * the car shows that many entries, or else all in a page behind one.
+     */
+    private fun entries(limitType: Int): List<Entry> {
+        val modes = (Mode.entries - Mode.APP).map(::entry)
+        val apps = PhoneApps.chosen(carContext)
+        if (apps.isEmpty()) return modes
+        val limit = carContext.getCarService(ConstraintManager::class.java).getContentLimit(limitType)
+        if (modes.size + apps.size > limit) return modes + entry(Mode.APP)
+        return modes + apps.map { app ->
+            val name = app.loadLabel(carContext.packageManager).toString()
+            Entry(name, name, PhoneAppsScreen.icon(carContext, app)) {
+                PhoneAppsScreen.pick(app)
+                screenManager.push(Mode.APP.screen(carContext))
+            }
+        }
+    }
 
     override fun onGetTemplate(): Template =
         if (MirrorSettings.menuLayout == MenuLayout.GRID) gridTemplate() else listTemplate()
 
     private fun gridTemplate(): Template {
         val items = ItemList.Builder()
-        for (mode in Mode.entries) {
+        for (entry in entries(ConstraintManager.CONTENT_LIMIT_TYPE_GRID)) {
             items.addItem(
                 GridItem.Builder()
-                    .setTitle(carContext.getString(mode.shortTitle))
-                    .setImage(icon(mode.icon))
-                    .setOnClickListener { open(mode) }
+                    .setTitle(entry.shortTitle)
+                    .setImage(entry.icon)
+                    .setOnClickListener { entry.open() }
                     .build()
             )
         }
@@ -65,12 +101,12 @@ class HomeScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycleO
 
     private fun listTemplate(): Template {
         val items = ItemList.Builder()
-        for (mode in Mode.entries) {
+        for (entry in entries(ConstraintManager.CONTENT_LIMIT_TYPE_LIST)) {
             items.addItem(
                 Row.Builder()
-                    .setTitle(carContext.getString(mode.title))
-                    .setImage(icon(mode.icon))
-                    .setOnClickListener { open(mode) }
+                    .setTitle(entry.title)
+                    .setImage(entry.icon)
+                    .setOnClickListener { entry.open() }
                     .build()
             )
         }

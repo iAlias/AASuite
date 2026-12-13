@@ -37,6 +37,12 @@ enum class Mode(
         R.string.menu_ezviz, R.string.menu_ezviz_short, R.drawable.ic_camera,
         MirrorPane(launchPackage = "com.ezviz"), { MirrorScreen(it, EZVIZ) },
     ),
+
+    // The same with any app of the phone: PhoneAppsScreen says which.
+    APP(
+        R.string.menu_app, R.string.menu_app_short, R.drawable.ic_grid,
+        MirrorPane(), { MirrorScreen(it, APP) },
+    ),
     DASHBOARD(
         R.string.menu_dashboard, R.string.menu_dashboard, R.drawable.ic_speed,
         DashboardPane, { DashboardScreen(it) },

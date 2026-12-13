@@ -6,13 +6,14 @@ import com.viami.aamirror.core.TankMeter
 /**
  * What the dashboard must be told by hand. [kmPerLitre] is the car's usual
  * average; null leaves it to the fuel gauge. [style] is the name of the
- * dashboard chosen, as its page knows it.
+ * dashboard chosen, as its page knows it. [weather] may be asked to [OpenMeteo].
  */
 data class VehicleConfig(
     val euroPerLitre: Float = 1.75f,
     val kmPerLitre: Float? = null,
     val tankLitres: Float = 50f,
     val style: String = "Quadranti",
+    val weather: Boolean = true,
 ) {
     fun save(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -20,6 +21,7 @@ data class VehicleConfig(
             .putFloat("kmPerLitre", kmPerLitre ?: 0f)
             .putFloat("tankLitres", tankLitres)
             .putString("dashboard", style)
+            .putBoolean("weather", weather)
             .apply()
     }
 
@@ -40,6 +42,7 @@ data class VehicleConfig(
                 tankLitres = prefs.getFloat("tankLitres", default.tankLitres)
                     .takeIf { it in TANKS } ?: default.tankLitres,
                 style = prefs.getString("dashboard", null) ?: default.style,
+                weather = prefs.getBoolean("weather", default.weather),
             )
         }
     }

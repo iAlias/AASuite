@@ -18,6 +18,8 @@
     tone: { font: 'Saira', ink: INK, dim: DIM, hot: GREEN, face: '#151a0d' },
     hands: { speed: { max: TOP, read: r => r.kmh } },
 
+    weather: w => [20, 36, 22, 'left dim'],
+
     build(w) {
       /** The lower edge of the band, and the upper one, [t] of the way along. */
       const low = t => [20 + (w - 70) * t, 158 - 100 * Math.sin(Math.PI * t)];

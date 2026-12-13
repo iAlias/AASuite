@@ -21,6 +21,8 @@
     <string name="menu_youtube">YouTube Cast</string>
     <string name="menu_ezviz">Telecamere EZVIZ</string>
     <string name="menu_dashboard">Cruscotto</string>
+    <string name="menu_app">App del telefono</string>
+    <string name="menu_app_short">App</string>
     <string name="settings_title">Impostazioni</string>
     <string name="settings_layout">Layout menu</string>
     <string name="layout_row_grid">Griglia — tocca per passare a lista</string>
@@ -61,6 +63,16 @@
     <string name="site_desktop">Sito in versione computer</string>
     <string name="site_mobile">Sito in versione telefono</string>
 
+    <!-- Condivisione dal telefono -->
+    <string name="share_sent">Si apre in AA Suite, sul display dell\'auto</string>
+    <string name="share_no_link">Qui non c\'è nessun link da aprire in auto</string>
+
+    <!-- App del telefono nel menu dell'auto -->
+    <string name="phone_apps_section">App del telefono: aprile con un tocco dal menu dell\'auto</string>
+    <string name="btn_phone_apps">Scegli le app</string>
+    <string name="phone_apps_title">App del telefono in auto</string>
+    <string name="phone_apps_intro">Le app con la spunta compaiono nel menu di AA Suite in auto. Si aprono sul telefono, che deve essere sbloccato, e le vedi sul display dell\'auto.</string>
+
     <!-- Scheda multimediale e widget -->
     <string name="notification_channel_media">Riproduzione in auto</string>
     <string name="media_idle">Premi play, poi trasmetti dal telefono</string>
@@ -79,6 +91,7 @@
     <string name="usual_average">Consumo medio della tua auto (km con un litro). Lo trovi nel computer di bordo: se è in l/100 km, dividi 100 per quel numero. Se lo lasci vuoto, l\'app prova a ricavarlo dal carburante, quando l\'auto lo comunica</string>
     <string name="usual_average_hint">Per esempio 15,5</string>
     <string name="tank_litres">Capienza del serbatoio (litri)</string>
+    <string name="dashboard_weather">Mostra il meteo e avvisa se c\'è rischio di ghiaccio. Ogni 10 minuti la posizione, arrotondata a circa 1 km, va a Open-Meteo.com, che fornisce i dati</string>
     <string name="out_of_range">Scrivi un numero da %1$s a %2$s</string>
     <string name="measured_average">Consumo misurato dal livello del carburante: %1$s km/l. Il cruscotto usa questo.</string>
     <string name="last_trip">Ultimo viaggio: %1$s km, %2$s €, %3$s km/l.</string>
@@ -88,6 +101,7 @@
     <string name="dashboard_needs_permission">Consenti posizione e dati dell\'auto sul telefono</string>
     <string name="dashboard_open_phone">Apri un attimo AA Suite sul telefono per attivare il GPS</string>
     <string name="dashboard_waiting_speed">In attesa della velocità: serve il cielo aperto</string>
+    <string name="dashboard_ice">Fuori fa molto freddo: attenzione al ghiaccio</string>
     <string name="dashboard_guessed_average">Consumo medio ipotizzato: scrivi quello vero nell\'app sul telefono</string>
     <string name="notification_channel_trip">Viaggio in corso</string>
     <string name="trip_notification">Conto chilometri e consumo del viaggio</string>

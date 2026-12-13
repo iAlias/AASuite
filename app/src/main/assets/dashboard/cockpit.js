@@ -43,6 +43,8 @@
       eco: { max: 30, read: r => economy(r).value },
     },
 
+    weather: w => [w / 2, 34, 22, 'dim'],
+
     build(w) {
       const edge = Math.max(16, (w - 1180) / 2);
       tracks = { speed: track(edge, 1, 220), eco: track(w - edge, -1, 30) };

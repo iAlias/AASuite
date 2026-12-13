@@ -79,6 +79,9 @@ class SetupActivity : ComponentActivity() {
             startActivity(Intent(this, BookmarksActivity::class.java))
         }
         findViewById<Button>(R.id.btn_sign_in).setOnClickListener { signIn() }
+        findViewById<Button>(R.id.btn_phone_apps).setOnClickListener {
+            startActivity(Intent(this, PhoneAppsActivity::class.java))
+        }
         findViewById<Button>(R.id.btn_dashboard).setOnClickListener {
             startActivity(Intent(this, DashboardSetupActivity::class.java))
         }

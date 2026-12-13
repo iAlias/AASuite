@@ -1,15 +1,16 @@
 # Norme sulla privacy — AA Mirror
 
-Ultimo aggiornamento: 12 dicembre 2026
+Ultimo aggiornamento: 13 dicembre 2026
 
 AA Mirror è un'applicazione sperimentale per uso personale che duplica lo
 schermo del telefono sul display Android Auto del veicolo.
 
 ## Dati raccolti
 
-AA Mirror **non raccoglie, non memorizza e non trasmette alcun dato
-personale**. L'app non contiene analytics, pubblicità, SDK di terze parti di
-tracciamento né alcuna comunicazione verso server esterni.
+AA Mirror **non raccoglie alcun dato personale** e non contiene analytics,
+pubblicità né SDK di terze parti di tracciamento. Oltre ai siti aperti
+dall'utente, l'app comunica con un solo servizio esterno, quello del meteo, con i
+limiti descritti sotto.
 
 ## Registrazione dello schermo
 
@@ -34,14 +35,29 @@ pendenza, consumo stimato e spesa del viaggio. Legge dal veicolo, tramite Androi
 Auto e solo se l'auto li condivide, modello, velocità, carburante,
 contachilometri, posizione, bussola e sensori di movimento; dal telefono, GPS e
 barometro. Velocità, carburante, contachilometri e posizione richiedono il
-consenso dell'utente. Questi dati restano sul telefono.
+consenso dell'utente. Questi dati restano sul telefono, tranne la posizione
+approssimata usata per il meteo.
 
 Il GPS è usato solo mentre l'app è aperta sul display dell'auto, con qualunque
 modalità, per contare i chilometri del viaggio: in quel momento il telefono
 mostra una notifica. Le posizioni servono al calcolo del momento e **non vengono
-mai salvate né inviate**. Sul telefono restano soltanto i totali dell'ultimo
+mai salvate**. Sul telefono restano soltanto i totali dell'ultimo
 viaggio (chilometri, litri, tempo in marcia, velocità massima), che si azzerano
 dal cruscotto.
+
+## Meteo
+
+Mentre il cruscotto è sul display dell'auto, ogni 10 minuti circa l'app chiede
+temperatura e cielo a Open-Meteo (open-meteo.com) e gli invia la posizione
+**arrotondata a circa 1 km**, senza nome, account o identificativi del telefono.
+Come ogni sito, il servizio vede anche l'indirizzo internet da cui arriva la
+richiesta. Il meteo si disattiva sul telefono, in "Configura il cruscotto": da
+quel momento non viene inviato più nulla.
+
+## App del telefono
+
+L'elenco delle app installate serve solo a scegliere quali mostrare nel menu
+dell'auto e non lascia il telefono.
 
 ## Siti web
 

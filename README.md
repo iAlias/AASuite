@@ -5,7 +5,7 @@
 [![Platform](https://img.shields.io/badge/platform-Android%20Auto-3ddc84)](https://developer.android.com/training/cars)
 [![Min SDK](https://img.shields.io/badge/minSdk-26-blue)](https://apilevels.com/)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.x-7f52ff)](https://kotlinlang.org/)
-[![Version](https://img.shields.io/badge/version-0.16-orange)](#distribution)
+[![Version](https://img.shields.io/badge/version-0.17-orange)](#distribution)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [![Buy me a coffee](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ialias)
@@ -38,7 +38,7 @@ It works by registering as a *navigation* car app — the only category granted
 - [The five modes](#the-five-modes)
 - [Two apps at once](#two-apps-at-once)
 - [Next to Maps](#next-to-maps)
-- [Sharing a link from a second phone](#sharing-a-link-from-a-second-phone)
+- [Sharing a link with the car](#sharing-a-link-with-the-car)
 - [Settings](#settings)
 - [Architecture](#architecture)
 - [Requirements](#requirements)
@@ -125,6 +125,16 @@ Opens the EZVIZ app on the phone and mirrors it to the car display, in one tap.
 - Needs the EZVIZ app on the phone, the accessibility service, and the phone
   unlocked
 
+### Phone apps
+
+The apps you use most open from the car menu with one tap, as EZVIZ does.
+
+- Choose them on the phone, under **Scegli le app**
+- They show up in the menu one by one; when there are more than the car shows,
+  they all sit behind the **App** entry
+- They are seen and controlled as in mirroring, so they need the accessibility
+  service and the phone unlocked
+
 ### Dashboard
 
 Speed, fuel economy and trip cost on twelve dashboards, with no adapter: the
@@ -166,6 +176,7 @@ Here is Quadranti, the default one, on Android Auto:
 | Altitude and heading | The car's or the phone's GPS (altitude from Android 14) |
 | Distance, driving time, average and top speed | Worked out from the speed; the distance is set right by the car's odometer, **if the car shares it** |
 | Slope | The phone's barometer, else the GPS altitude |
+| Temperature and sky | [Open-Meteo](https://open-meteo.com), every 10 minutes |
 | Consumption and cost | **Estimated**, see below |
 
 - Price per litre, the car's usual average and the tank size are typed on the
@@ -174,6 +185,10 @@ Here is Quadranti, the default one, on Android Auto:
   acceleration and slope, around the car's usual average, and works out the cents
   per kilometre of that moment. If the car shares its fuel level,
   after a fifth of a tank the measured average takes over
+- From 3 °C down the dashboard warns that there may be **ice**. It is the
+  temperature forecast for the area, not one measured by the car
+- For the weather the position, rounded to about 1 km, goes to Open-Meteo, with
+  no name or account. Turn it off under **Configura il cruscotto**
 - The trip adds up whichever mode is open; a new one starts after a 30-minute
   stop, or with the reset button
 - If *Apri un attimo AA Suite sul telefono* shows up, Android has not granted the
@@ -223,10 +238,16 @@ When another app takes the screen (Maps, the reversing camera) the open page
 
 ---
 
-## Sharing a link from a second phone
+## Sharing a link with the car
 
-A passenger can send any link to the car display through Android's ordinary
-share sheet.
+**From the phone plugged into the car**: in any app, **Share → AA Suite**. If the
+car is not connected yet, the link waits and opens as soon as it is.
+
+YouTube videos open in the YouTube mode, everything else in the browser. If you
+are not signed in, YouTube first asks who is watching: tap *Watch as guest* and
+the video starts.
+
+**From a passenger's phone** AA Share does the same:
 
 ```mermaid
 sequenceDiagram
@@ -300,9 +321,9 @@ when the car takes the screen back they go on without one.
 | `car/` | Car App Library screens and `Stage`, which divides the screen between the apps |
 | `browser/` | `WebDisplay`: a WebView on the car display, with touch, scrolling and back; media session and widget |
 | `input/` | Accessibility (tap, swipe, back, home), media keys, rotation lock, brightness saver |
-| `share/` | The share HTTP server and parsing of the received text |
-| `setup/` | Phone-side setup activity, site sign-in, bookmarks, preferences |
-| `vehicle/` | The car's and the trip's data: Android Auto, GPS, barometer |
+| `share/` | Sharing from the phone, the HTTP server for the passenger's and parsing of the received text |
+| `setup/` | Phone-side setup activity, site sign-in, bookmarks, phone apps, preferences |
+| `vehicle/` | The car's and the trip's data: Android Auto, GPS, barometer, weather |
 
 The dashboards are SVG pages in `app/src/main/assets/dashboard/`, one file per style.
 

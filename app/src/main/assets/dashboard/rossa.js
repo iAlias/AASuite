@@ -23,6 +23,8 @@
     tone: { font: 'Barlow', ink: YELLOW, dim: DIM, hot: RED, face: '#1f0f0d' },
     hands: { speed: { max: 220, read: r => r.kmh } },
 
+    weather: w => [Math.max(10, w / 2 - 600) + 14, 42, 26, 'left dim'],
+
     build(w) {
       dial = { x: w / 2, y: 240, r: FACE, from: -130, to: 130, max: 220 };
       const edge = Math.max(10, w / 2 - 600), room = w / 2 - FACE - 12 - edge;

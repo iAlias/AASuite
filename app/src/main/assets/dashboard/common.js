@@ -8,6 +8,8 @@
  *   figures(r)   writes the readings, twice a second
  *   hands        what moves smoothly: name -> { max, read(r) }
  *   draw(hands)  puts the moving parts where they are now
+ *   weather(w)   [x, y, size, kind] of the line with the weather; without it
+ *                the weather is one of the facts
  */
 const H = 480;
 /** Percent of fuel under which a car turns its light on. */
@@ -49,6 +51,12 @@ function cost(r) {
 /** By the car's own light, or by the level if it does not tell. */
 const reserve = r => known(r.fuelLow) ? r.fuelLow : known(r.fuel) && r.fuel <= RESERVE;
 
+/** From which code of the World Meteorological Organization on the sky is so. */
+const SKIES = [[95, 'temporale'], [85, 'neve'], [80, 'rovesci'], [71, 'neve'], [61, 'pioggia'],
+  [51, 'pioviggine'], [45, 'nebbia'], [3, 'coperto'], [2, 'nuvoloso'], [0, 'sereno']];
+const weather = r => known(r.celsius) && [`${number(Math.round(r.celsius) || 0)} °C`,
+  r.ice ? 'ghiaccio?' : SKIES.find(([from]) => r.sky >= from)[1]];
+
 /**
  * The other things worth knowing, most useful first; only those there are,
  * and never fewer than four.
@@ -56,6 +64,7 @@ const reserve = r => known(r.fuelLow) ? r.fuelLow : known(r.fuel) && r.fuel <= R
 const facts = r => [
   known(r.fuel) && [`${number(r.fuel)}%`, 'carburante'],
   known(r.rangeKm) && [`${number(r.rangeKm)} km`, 'autonomia'],
+  !style.weather && weather(r),
   [hours(r.tripMinutes || 0), 'ore in marcia'],
   known(r.averageKmh) && [`${number(r.averageKmh)} km/h`, 'velocità media'],
   known(r.altitude) && [`${number(r.altitude)} m`, 'quota'],
@@ -259,7 +268,9 @@ function layout() {
   const sheet = $('sheet');
   sheet.className = style.name.toLowerCase();
   sheet.style.cssText = `left:${left}px;width:${width}px;height:${height}px`;
-  sheet.innerHTML = style.build(Math.max(Math.round(H * width / height), 790), width, height);
+  const w = Math.max(Math.round(H * width / height), 790);
+  sheet.innerHTML = style.build(w, width, height) +
+    (style.weather ? layer(w, text('weather', ...style.weather(w))) : '');
   digitsAt = 0;
 }
 
@@ -276,6 +287,7 @@ function show(readings) {
   if (digitsAt && now - digitsAt < 480) return;
   digitsAt = now;
   style.figures(readings);
+  if (style.weather) write('weather', (weather(readings) || []).join(', '));
 }
 
 /* ---- All the dashboards at once, to choose one */
@@ -284,6 +296,7 @@ const SAMPLE = {
   kmh: 87, kmPerLitre: 18.4, litresPerHour: 4.7, average: 15.2, euroPerKm: .115, euroPerKmNow: .095,
   tripKm: 45.2, tripEuro: 5.42, tripLitres: 3, euroPerLitre: 1.75, tripMinutes: 42, averageKmh: 64,
   maxKmh: 131, fuel: 63, rangeKm: 410, fillEuro: 34, altitude: 312, slope: .02, bearing: 310,
+  celsius: 12, sky: 0,
 };
 
 /** Opens them, or closes them without choosing. */

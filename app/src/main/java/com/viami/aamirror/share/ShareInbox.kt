@@ -1,12 +1,15 @@
 package com.viami.aamirror.share
 
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
 
-/** Bridge between the share server thread and the car session. */
+/** Links on their way to the car. The last one waits, if the car is not there yet. */
 object ShareInbox {
-    val links = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    private val box = Channel<String>(Channel.CONFLATED)
+    val links: Flow<String> = box.receiveAsFlow()
 
     fun publish(url: String) {
-        links.tryEmit(url)
+        box.trySend(url)
     }
 }

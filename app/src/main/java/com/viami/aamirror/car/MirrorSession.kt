@@ -8,10 +8,13 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.coroutineScope
 import com.viami.aamirror.browser.BrowserDisplay
+import com.viami.aamirror.browser.YouTubeDisplay
 import com.viami.aamirror.core.UrlResolver
+import com.viami.aamirror.core.YouTubeLink
 import com.viami.aamirror.share.ShareInbox
 import com.viami.aamirror.share.ShareServer
 import com.viami.aamirror.vehicle.VehicleMonitor
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MirrorSession : Session(), DefaultLifecycleObserver {
@@ -23,8 +26,9 @@ class MirrorSession : Session(), DefaultLifecycleObserver {
     }
 
     override fun onCreate(owner: LifecycleOwner) {
-        owner.lifecycle.coroutineScope.launch {
-            ShareInbox.links.collect { url -> openInBrowser(url) }
+        // Not at once: a link that was waiting needs the first screen to be there.
+        owner.lifecycle.coroutineScope.launch(Dispatchers.Main) {
+            ShareInbox.links.collect(::open)
         }
         shareServer.start()
     }
@@ -35,11 +39,17 @@ class MirrorSession : Session(), DefaultLifecycleObserver {
         Stage.unregister(carContext)
     }
 
-    private fun openInBrowser(url: String) {
-        BrowserDisplay.loadUrl(UrlResolver.resolve(url))
+    /** A YouTube video goes to the TV interface, everything else to the browser. */
+    private fun open(url: String) {
+        val video = YouTubeLink.onTv(url)
+        val mode = if (video != null) Mode.YOUTUBE else Mode.BROWSER
+        if (video != null) YouTubeDisplay.loadUrl(video)
+        else BrowserDisplay.loadUrl(UrlResolver.resolve(url))
+        // Already there, maybe next to another app: nothing has to move.
+        if (Stage.isShowing(mode)) return
         val manager = carContext.getCarService(ScreenManager::class.java)
         manager.popToRoot()
-        manager.push(BrowserScreen(carContext))
+        manager.push(mode.screen(carContext))
     }
 
     /**

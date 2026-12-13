@@ -16,6 +16,8 @@
       eco: { max: 30, read: r => economy(r).value },
     },
 
+    weather: w => [24, 44, 26, 'left grey'],
+
     build(w) {
       const r = Math.min(w / 2 - 24, 358), x = w / 2, y = r + 14;
       outer = { x, y, r, from: -90, to: 90, max: 200 };

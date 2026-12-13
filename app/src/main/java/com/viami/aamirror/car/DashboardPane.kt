@@ -11,6 +11,7 @@ import androidx.car.app.CarContext
 import androidx.core.content.ContextCompat
 import com.viami.aamirror.R
 import com.viami.aamirror.browser.DashboardDisplay
+import com.viami.aamirror.vehicle.OpenMeteo
 import com.viami.aamirror.vehicle.VehicleMonitor
 import com.viami.aamirror.vehicle.VehicleState
 import org.json.JSONArray
@@ -25,6 +26,9 @@ object DashboardPane : Pane by DashboardDisplay {
     private val clock = Handler(Looper.getMainLooper())
     private lateinit var app: Context
     private var openedMs = 0L
+
+    /** When it got cold enough for ice; 0 while it is not. */
+    private var iceMs = 0L
 
     /**
      * A steady beat rather than a listener: the page may still be loading,
@@ -58,7 +62,11 @@ object DashboardPane : Pane by DashboardDisplay {
     /** Starts with what is already granted, then again with the rest. */
     fun askAccess(carContext: CarContext) {
         VehicleMonitor.start(carContext)
-        carContext.requestPermissions(VehicleMonitor.permissions) { granted, _ ->
+        // Asking puts AA Suite in front on the phone, over an app that may be
+        // mirrored next to the dashboard, even when there is nothing to ask.
+        val missing = VehicleMonitor.missingPermissions(carContext)
+        if (missing.isEmpty()) return
+        carContext.requestPermissions(missing) { granted, _ ->
             if (granted.isNotEmpty()) VehicleMonitor.start(carContext)
         }
     }
@@ -67,6 +75,7 @@ object DashboardPane : Pane by DashboardDisplay {
         val config = VehicleMonitor.config
         val trip = state.trip
         val average = trip.kmPerLitre ?: state.usualKmPerLitre
+        val weather = OpenMeteo.weather.takeIf { config.weather }
         return JSONObject()
             .put("style", config.style)
             .put("kmh", state.kmh)
@@ -91,22 +100,28 @@ object DashboardPane : Pane by DashboardDisplay {
             .put("altitude", state.altitude)
             .put("slope", state.slope)
             .put("bearing", state.bearing ?: state.heading)
-            .put("notice", notice(state)?.let(app::getString))
+            .put("celsius", weather?.celsius)
+            .put("sky", weather?.sky)
+            .put("ice", weather?.ice)
+            .put("notice", notice(state, weather?.ice == true)?.let(app::getString))
             .put("inset", JSONArray(Stage.margins(Mode.DASHBOARD)))
     }
 
-    /** What is missing and who can give it, if anything. */
-    private fun notice(state: VehicleState): Int? {
+    /** A danger that has just begun, or what is missing and who can give it. */
+    private fun notice(state: VehicleState, ice: Boolean): Int? {
+        val now = SystemClock.elapsedRealtime()
+        if (!ice) iceMs = 0 else if (iceMs == 0L) iceMs = now
         val gpsAllowed = ContextCompat.checkSelfPermission(
             app, Manifest.permission.ACCESS_FINE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
         return when {
+            ice && now - iceMs < HINT_MS -> R.string.dashboard_ice
             state.kmh == null && !gpsAllowed -> R.string.dashboard_needs_permission
             state.kmh == null && !MirrorCarAppService.holdsLocation ->
                 R.string.dashboard_open_phone
             state.kmh == null -> R.string.dashboard_waiting_speed
             // Worth saying, not worth covering the road with.
-            state.usualIsGuess && SystemClock.elapsedRealtime() - openedMs < HINT_MS ->
+            state.usualIsGuess && now - openedMs < HINT_MS ->
                 R.string.dashboard_guessed_average
             else -> null
         }

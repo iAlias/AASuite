@@ -26,6 +26,8 @@
     ground: '#1b1e20',
     tone: { font: 'Overpass', ink: '#fff', dim: '#c3d6ee', hot: '#ffd23c', face: '#0b4da2' },
 
+    weather: w => [(Math.round(w * .45) + 24) / 2, 78, 34],
+
     build(w) {
       const split = Math.round(w * .45), list = split + 16, end = w - 42, middle = (split + 24) / 2;
       digits = w < 900 ? 196 : 230;

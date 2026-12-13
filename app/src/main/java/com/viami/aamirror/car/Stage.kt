@@ -103,6 +103,9 @@ object Stage {
     /** Whether anybody can see the panes. */
     val isVisible: Boolean get() = window?.surface != null
 
+    /** Whether [mode] is on the car screen, rather than behind the menu. */
+    fun isShowing(mode: Mode): Boolean = inFront && mode in modes
+
     private val callback = object : SurfaceCallback {
         override fun onSurfaceAvailable(surfaceContainer: SurfaceContainer) {
             container = surfaceContainer
