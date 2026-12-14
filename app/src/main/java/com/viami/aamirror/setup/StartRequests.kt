@@ -23,10 +23,17 @@ object StartRequests {
      */
     fun requestCapturePermission(context: Context) {
         MirrorGateway.dispatch(MirrorEvent.PermissionRequested)
+        ask(context, SetupActivity.EXTRA_REQUEST_CAPTURE, R.string.start_request_text)
+    }
 
+    /** The car can't show Google's terms: open them on the phone instead. */
+    fun requestNavTerms(context: Context) =
+        ask(context, SetupActivity.EXTRA_NAV_TERMS, R.string.nav_terms_request_text)
+
+    private fun ask(context: Context, extra: String, text: Int) {
         val activityIntent = Intent(context, SetupActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            .putExtra(SetupActivity.EXTRA_REQUEST_CAPTURE, true)
+            .putExtra(extra, true)
         try {
             // The car context would open it on the car's hidden display,
             // which Android 16 refuses.
@@ -44,13 +51,13 @@ object StartRequests {
             )
         )
         val pending = PendingIntent.getActivity(
-            context, 0, activityIntent,
+            context, text, activityIntent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_app)
             .setContentTitle(context.getString(R.string.start_request_title))
-            .setContentText(context.getString(R.string.start_request_text))
+            .setContentText(context.getString(text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(pending)

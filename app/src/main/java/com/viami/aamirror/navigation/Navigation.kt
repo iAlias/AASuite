@@ -15,6 +15,7 @@ import com.google.android.libraries.navigation.Waypoint
 import com.viami.aamirror.R
 import com.viami.aamirror.car.Stage
 import com.viami.aamirror.core.Place
+import com.viami.aamirror.setup.StartRequests
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -88,6 +89,7 @@ object Navigation {
                 starting = false
                 waiting = null
                 Log.w(TAG, "no navigator: $code")
+                if (code == NavigationApi.ErrorCode.TERMS_NOT_ACCEPTED) StartRequests.requestNavTerms(app)
                 Stage.toast(
                     when (code) {
                         NavigationApi.ErrorCode.TERMS_NOT_ACCEPTED -> R.string.nav_terms

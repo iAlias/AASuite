@@ -88,11 +88,7 @@ class SetupActivity : ComponentActivity() {
         findViewById<Button>(R.id.btn_dashboard).setOnClickListener {
             startActivity(Intent(this, DashboardSetupActivity::class.java))
         }
-        findViewById<Button>(R.id.btn_nav_terms).setOnClickListener {
-            NavigationApi.showTermsAndConditionsDialog(
-                this, getString(R.string.app_name), getString(R.string.nav_terms_title),
-            ) { showNavTerms() }
-        }
+        findViewById<Button>(R.id.btn_nav_terms).setOnClickListener { askNavTerms() }
         findViewById<CheckBox>(R.id.check_media_card).apply {
             isChecked = MediaCard.isOn(context)
             setOnCheckedChangeListener { _, on -> MediaCard.set(context, on) }
@@ -109,18 +105,37 @@ class SetupActivity : ComponentActivity() {
             MirrorGateway.state.collect { render(it) }
         }
 
-        if (intent.getBooleanExtra(EXTRA_REQUEST_CAPTURE, false)) requestCapture()
+        handle(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        handle(intent)
+    }
+
+    private fun handle(intent: Intent) {
         if (intent.getBooleanExtra(EXTRA_REQUEST_CAPTURE, false)) requestCapture()
+        // Google's window shows only once the screen is up: onResume opens it.
+        if (intent.getBooleanExtra(EXTRA_NAV_TERMS, false)) termsAsked = true
+    }
+
+    private var termsAsked = false
+
+    private fun askNavTerms() {
+        if (!Navigation.available(this) || NavigationApi.areTermsAccepted(application)) return
+        NavigationApi.showTermsAndConditionsDialog(
+            this, getString(R.string.app_name), getString(R.string.nav_terms_title),
+        ) { showNavTerms() }
     }
 
     override fun onResume() {
         super.onResume()
         render(MirrorGateway.state.value)
         showNavTerms()
+        if (termsAsked) {
+            termsAsked = false
+            window.decorView.post { askNavTerms() }
+        }
     }
 
     /** Google's map in the car needs its terms accepted here, once. */
@@ -190,5 +205,6 @@ class SetupActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_REQUEST_CAPTURE = "request_capture"
+        const val EXTRA_NAV_TERMS = "nav_terms"
     }
 }

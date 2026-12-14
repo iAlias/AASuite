@@ -18,6 +18,14 @@
         android:text="@string/status_idle" />
 
     <Button
+        android:id="@+id/btn_nav_terms"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:visibility="gone"
+        android:text="@string/btn_nav_terms" />
+
+    <Button
         android:id="@+id/btn_capture"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -119,13 +127,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/btn_dashboard" />
-
-    <Button
-        android:id="@+id/btn_nav_terms"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        android:text="@string/btn_nav_terms" />
 
     <CheckBox
         android:id="@+id/check_media_card"

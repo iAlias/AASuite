@@ -117,13 +117,14 @@
     <string name="places_search">Cerca un indirizzo o un posto</string>
     <string name="places_hint">Indirizzo, città o nome del posto</string>
     <string name="places_none">Non ho trovato niente: prova a scriverlo in un altro modo</string>
-    <string name="nav_terms">Accetta le condizioni di Google nell\'app AA Suite sul telefono</string>
+    <string name="nav_terms">Accetta le condizioni di Google sul telefono: si aprono da sole o dalla notifica di AA Suite</string>
     <string name="nav_key">La chiave del navigatore Google non è valida</string>
     <string name="nav_location">Consenti la posizione ad AA Suite sul telefono</string>
     <string name="nav_network">Il navigatore Google non risponde: controlla la connessione</string>
     <string name="nav_no_route">Non trovo una strada per arrivarci</string>
     <string name="nav_route_failed">Il percorso non è arrivato: riprova tra poco</string>
-    <string name="btn_nav_terms">Attiva la mappa in auto (condizioni di Google)</string>
+    <string name="btn_nav_terms">Accetta le condizioni di Google per la mappa in auto</string>
+    <string name="nav_terms_request_text">Tocca per accettare le condizioni di Google e vedere la mappa in auto</string>
     <string name="nav_terms_title">Navigatore in AA Suite</string>
     <string name="share_looking">Cerco il posto…</string>
     <string name="share_no_place">Non trovo questo posto</string>
