@@ -115,11 +115,11 @@ class SetupActivity : ComponentActivity() {
 
     private fun handle(intent: Intent) {
         if (intent.getBooleanExtra(EXTRA_REQUEST_CAPTURE, false)) requestCapture()
-        // Google's window shows only once the screen is up: onResume opens it.
-        if (intent.getBooleanExtra(EXTRA_NAV_TERMS, false)) termsAsked = true
+        // The car asked again: open Google's window on the next onResume.
+        if (intent.getBooleanExtra(EXTRA_NAV_TERMS, false)) termsShown = false
     }
 
-    private var termsAsked = false
+    private var termsShown = false
 
     private fun askNavTerms() {
         if (!Navigation.available(this) || NavigationApi.areTermsAccepted(application)) return
@@ -132,17 +132,28 @@ class SetupActivity : ComponentActivity() {
         super.onResume()
         render(MirrorGateway.state.value)
         showNavTerms()
-        if (termsAsked) {
-            termsAsked = false
+        // Opening the app is enough: Google's window comes up by itself, once per visit.
+        if (!termsShown && findViewById<Button>(R.id.btn_nav_terms).visibility == View.VISIBLE) {
+            termsShown = true
             window.decorView.post { askNavTerms() }
         }
     }
 
     /** Google's map in the car needs its terms accepted here, once. */
     private fun showNavTerms() {
+        val available = Navigation.available(this)
+        val accepted = available && NavigationApi.areTermsAccepted(application)
         findViewById<Button>(R.id.btn_nav_terms).visibility =
-            if (Navigation.available(this) && !NavigationApi.areTermsAccepted(application)) View.VISIBLE
-            else View.GONE
+            if (available && !accepted) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.txt_nav).setText(
+            when {
+                !available -> R.string.nav_status_missing
+                accepted -> R.string.nav_status_ready
+                else -> R.string.nav_status_terms
+            },
+        )
+        findViewById<TextView>(R.id.txt_version).text =
+            getString(R.string.app_version, packageManager.getPackageInfo(packageName, 0).versionName)
     }
 
     private fun openUrlInCar() {

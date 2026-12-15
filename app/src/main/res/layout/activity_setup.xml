@@ -17,6 +17,20 @@
         android:textSize="18sp"
         android:text="@string/status_idle" />
 
+    <TextView
+        android:id="@+id/txt_version"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/txt_nav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textSize="16sp" />
+
     <Button
         android:id="@+id/btn_nav_terms"
         android:layout_width="match_parent"

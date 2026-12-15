@@ -20,8 +20,8 @@ android {
         applicationId = "com.viami.aamirror"
         minSdk = 26
         targetSdk = 36
-        versionCode = 20
-        versionName = "0.18.2"
+        versionCode = 21
+        versionName = "0.18.3"
         // Google's navigator: without a key the map is simply not offered.
         manifestPlaceholders["MAPS_API_KEY"] = keystoreProperties.getProperty("mapsApiKey", "")
     }
