@@ -123,9 +123,15 @@ class SetupActivity : ComponentActivity() {
 
     private fun askNavTerms() {
         if (!Navigation.available(this) || NavigationApi.areTermsAccepted(application)) return
+        // Google's window comes up only after a check that can take a while: say so.
+        Toast.makeText(this, R.string.nav_terms_wait, Toast.LENGTH_LONG).show()
         NavigationApi.showTermsAndConditionsDialog(
             this, getString(R.string.app_name), getString(R.string.nav_terms_title),
-        ) { showNavTerms() }
+        ) { accepted ->
+            // The map in the car is waiting for this: it should not need reopening.
+            if (accepted) Navigation.retry(application)
+            showNavTerms()
+        }
     }
 
     override fun onResume() {
@@ -145,13 +151,15 @@ class SetupActivity : ComponentActivity() {
         val accepted = available && NavigationApi.areTermsAccepted(application)
         findViewById<Button>(R.id.btn_nav_terms).visibility =
             if (available && !accepted) View.VISIBLE else View.GONE
-        findViewById<TextView>(R.id.txt_nav).setText(
-            when {
-                !available -> R.string.nav_status_missing
-                accepted -> R.string.nav_status_ready
-                else -> R.string.nav_status_terms
-            },
-        )
+        // Accepted some other way (an earlier visit): start the navigator the car waits for.
+        if (accepted) Navigation.retry(application)
+        findViewById<TextView>(R.id.txt_nav).text = when {
+            !available -> getString(R.string.nav_status_missing)
+            !accepted -> getString(R.string.nav_status_terms)
+            else -> Navigation.waitingFor.value
+                ?.let { getString(R.string.nav_status_waiting, getString(it)) }
+                ?: getString(R.string.nav_status_ready)
+        }
         findViewById<TextView>(R.id.txt_version).text =
             getString(R.string.app_version, packageManager.getPackageInfo(packageName, 0).versionName)
     }

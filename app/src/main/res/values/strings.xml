@@ -128,6 +128,9 @@
     <string name="app_version">Versione %1$s</string>
     <string name="nav_status_missing">Mappa in auto: non disponibile in questa versione (manca la chiave Google)</string>
     <string name="nav_status_terms">Mappa in auto: prima accetta le condizioni di Google qui sotto</string>
+    <string name="nav_terms_wait">Aspetta qualche secondo: Google sta preparando la sua finestra</string>
+    <string name="nav_wait">Sto preparando la mappa…</string>
+    <string name="nav_status_waiting">Mappa in auto: %1$s</string>
     <string name="nav_status_ready">Mappa in auto: condizioni accettate, tutto pronto</string>
     <string name="nav_terms_title">Navigatore in AA Suite</string>
     <string name="share_looking">Cerco il posto…</string>
