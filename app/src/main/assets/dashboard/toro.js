@@ -16,7 +16,7 @@
     name: 'Toro',
     ground: '#0b0c0b',
     both: [450, 1386], one: [505, 935], middle: [235, 235],
-    wheel: [720, 432],
+    wheel: [720, 432], over: [37, 322],
     hands: { speed: { max: MAX, read: r => r.kmh } },
 
     build: () => `<style>.toro { color: ${INK}; } .toro text { font-style: italic; } .toro .dim { fill: ${DIM}; }

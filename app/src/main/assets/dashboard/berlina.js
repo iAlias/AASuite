@@ -12,7 +12,7 @@
     name: 'Berlina',
     ground: '#120d0a',
     both: [480, 1440], one: [505, 935], middle: [235, 235],
-    wheel: [720, 425],
+    wheel: [720, 425], over: [41, 324],
     hands: { speed: { max: 220, read: r => r.kmh }, eco: { max: 30, read: r => economy(r).value } },
 
     build: () => `<style>.berlina { color: ${INK}; } .berlina text { font-family: Jost, sans-serif; }

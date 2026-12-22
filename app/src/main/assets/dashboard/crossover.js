@@ -13,7 +13,7 @@
     name: 'Crossover',
     ground: '#0b0d10',
     both: [450, 1410], one: [505, 935], middle: [235, 235],
-    wheel: [720, 425],
+    wheel: [720, 425], over: [38, 322],
     hands: { speed: { max: 220, read: r => r.kmh }, eco: { max: 30, read: r => economy(r).value } },
 
     build: () => `<style>.crossover { color: ${INK}; } .crossover .dim { fill: ${DIM}; } .crossover .low { fill: #ffb020; }</style>

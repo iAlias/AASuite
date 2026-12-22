@@ -14,7 +14,7 @@
     name: 'Elettrica',
     ground: '#1a1c1f',
     both: [400, 1412], one: [925, 1415], middle: [245, 245],
-    wheel: [555, 445],
+    wheel: [555, 445], over: [76, 384],
     hands: { flow: { max: FLAT_OUT, read: r => r.litresPerHour } },
 
     build: () => `<style>.elettrica { color: ${INK}; } .elettrica text { font-family: Jost, sans-serif; }

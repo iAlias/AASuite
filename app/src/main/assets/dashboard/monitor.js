@@ -6,7 +6,10 @@
  * font, twin } with a dial or two, drawn in a square of 200 around 0,0:
  *   twin        two dials with the figures between them, or one in the middle
  *   back(w, h)  what lies behind everything, in pixels
- *   speed, eco  the dials: see gauge()
+ *   speed, eco  the dials: see gauge(); one of its own shape has still(id),
+ *               moves(id), turn(id, value, all the hands) and figures(id, r)
+ *   has         what else than the speed its dial tells, as the figures call it
+ *   wide        how many times wider than high the only dial is, if not round
  */
 const MONITORS = [];
 
@@ -214,6 +217,219 @@ const MONITORS = [];
     }),
   });
 
+  /** Every reading that a dial of its own shows, with where to stop. */
+  const HANDS = {
+    speed: { max: 220, read: r => r.kmh },
+    eco: { max: 30, read: r => economy(r).value },
+    // What is left in the tank or, if the car keeps it to itself, the speed kept so far.
+    tank: { max: 100, read: r => known(r.fuel) ? r.fuel : (r.averageKmh || 0) / 1.3 },
+    // 50 is driving as usual, 100 spending half as much.
+    saving: { max: 100, read: r => known(r.kmPerLitre) ? 100 * r.kmPerLitre / (r.kmPerLitre + (r.average || 15)) : 50 },
+  };
+  const tankName = r => known(r.fuel) ? 'carburante' : 'km/h medi';
+  const tankShown = r => known(r.fuel) ? `${number(r.fuel)}%` : number(r.averageKmh || 0);
+  const range = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  /** Lights up the first ones of a row of [n] lamps. */
+  const light = (id, n, share) => {
+    for (let i = 0; i < n; i++) $(`${id}-${i}`).setAttribute('opacity', share > (i + .3) / n ? 1 : 0);
+  };
+
+  /* Three rings one inside the other: how fast, how thrifty, how much is left. */
+  const RINGS = [['speed', 88, '#ff5d73', '#3a1620'], ['eco', 71, '#3ce8a4', '#0f3427'], ['tank', 54, '#4aa8ff', '#112a45']]
+    .map(([name, r, colour, track]) => ({ x: 0, y: 0, from: 0, to: 270, r, name, colour, track, max: HANDS[name].max }));
+  MONITORS.push({
+    name: 'Orbita', ground: '#07080d', ink: '#ffffff', dim: '#9aa0b4', hot: '#ff5d73', line: '#262a3a', font: 'Barlow',
+    defs: glow('or-core', '#232842', 0), back: (w, h) => `<rect width="${w}" height="${h}" fill="#07080d"/><ellipse cx="${w / 2}" cy="${h / 2}" rx="${w * .5}" ry="${h * .8}" fill="url(#or-core)"/>`,
+    speed: {
+      still: id => RINGS.map(g => `<path fill="none" stroke="${g.track}" stroke-width="13" stroke-linecap="round" d="${arc(g, 0, 270, g.r)}"/>`).join('') +
+        ['km/h', 'km/l'].map((name, i) => `<text class="right" x="-12" y="${-RINGS[i].r + 4}" font-size="11.5" style="fill:${RINGS[i].colour}">${name}</text>`).join('') +
+        `<text id="${id}-left" class="right" x="-12" y="${-RINGS[2].r + 4}" font-size="11.5" style="fill:${RINGS[2].colour}"></text>` +
+        text(`${id}-digits`, 0, 16, 46, 'digits', '', 80) + text(`${id}-unit`, 0, 30, 11, 'dim', 'km/h'),
+      moves: id => RINGS.map(g => `<path id="${id}-${g.name}" fill="none" stroke="${g.colour}" stroke-width="13" stroke-linecap="round"/>`).join(''),
+      turn: (id, _, now) => RINGS.forEach(g => $(`${id}-${g.name}`).setAttribute('d', arc(g, 0, Math.max(.5, angleOf(g, now[g.name])), g.r))),
+      figures: (id, r) => write(`${id}-left`, known(r.fuel) ? 'benzina' : 'media'),
+    },
+  });
+
+  /* The speed as a bar that crosses the whole display, over figures one cannot miss. */
+  const LAMPS = 44, lamp = i => `M${-184 + i * 8.4} 84l5-34h5.800l-5 34z`;
+  MONITORS.push({
+    name: 'Barra', wide: 1.95, has: ['km/l'], ground: '#0b0e12', ink: '#f5f9ff', dim: '#93a1b3', hot: '#35d0ff', line: '#263140', font: 'Saira',
+    defs: fall('ba-sky', '#1a222d', '#080a0d'), back: (w, h) => `<rect width="${w}" height="${h}" fill="url(#ba-sky)"/>`,
+    speed: {
+      still: id => `${text(`${id}-digits`, 14, 24, 112, 'digits right', '', 200)}<text class="dim left" x="24" y="24" font-size="17">km/h</text>
+        ${text(`${id}-eco`, 132, -28, 46, 'digits', '', 100)}${text(`${id}-eco-unit`, 132, -11, 13, 'dim', '', 100)}
+        <path fill="#1c2632" d="${range(LAMPS, lamp)}"/>
+        ${range(12, i => `<text class="dim" x="${-182 + i * 20 * 8.4 * LAMPS / 220}" y="98" font-size="11">${i * 20}</text>`)}`,
+      moves: id => range(LAMPS, i => `<path id="${id}-${i}" fill="${i > 25 ? '#ff4d3d' : i > 17 ? '#ffc22e' : '#35d0ff'}" d="${lamp(i)}"/>`),
+      turn: (id, value) => light(id, LAMPS, value / 220),
+      figures(id, r) {
+        const now = economy(r);
+        write(`${id}-eco`, now.shown);
+        write(`${id}-eco-unit`, now.now ? 'km/l adesso' : 'km/l');
+      },
+    },
+  });
+
+  /* Three columns that fill like glasses, the speed in the middle. */
+  const COLUMNS = [['eco', -128, 62, '#7dffb2', '#1ea672'], ['speed', 0, 92, '#c9b6ff', '#6b4dff'], ['tank', 128, 62, '#ffd48a', '#ff8a2a']];
+  MONITORS.push({
+    name: 'Colonne', wide: 1.95, has: ['km/l', 'carburante'], ground: '#111018', ink: '#ffffff', dim: '#a7a3bb', hot: '#8f75ff', line: '#2f2c40', font: 'Jost',
+    defs: fall('co-sky', '#201d30', '#0c0b12') + COLUMNS.map(([n, , , a, b]) => fall(`co-${n}`, a, b)).join('') +
+      COLUMNS.map(([n, x, w]) => `<clipPath id="co-in-${n}"><rect x="${x - w / 2}" y="-96" width="${w}" height="164" rx="16"/></clipPath>`).join(''),
+    back: (w, h) => `<rect width="${w}" height="${h}" fill="url(#co-sky)"/>`,
+    speed: {
+      still: () => COLUMNS.map(([, x, w]) => `<rect x="${x - w / 2}" y="-96" width="${w}" height="164" rx="16" fill="#242133"/>`).join(''),
+      moves: id => COLUMNS.map(([n, x, w]) => `<g clip-path="url(#co-in-${n})"><rect id="${id}-${n}" x="${x - w / 2}" y="68" width="${w}" height="164" fill="url(#co-${n})"/></g>`).join('') +
+        COLUMNS.map(([n, x, w]) => `<g style="paint-order:stroke" stroke="#111018" stroke-width="${n === 'speed' ? 7 : 5}" stroke-linejoin="round">${text(n === 'speed' ? `${id}-digits` : `${id}-${n}-value`, x, n === 'speed' ? 6 : 0, n === 'speed' ? 52 : 27, 'digits', '', w - 6)}</g>` +
+          text(`${id}-${n}-name`, x, 88, 14, 'dim', n === 'speed' ? 'km/h' : '', 110)).join(''),
+      turn: (id, _, now) => COLUMNS.forEach(([n]) => $(`${id}-${n}`).setAttribute('y', (68 - 164 * clamp(now[n] / HANDS[n].max, 0, 1)).toFixed(1))),
+      figures(id, r) {
+        const now = economy(r);
+        write(`${id}-eco-value`, now.shown);
+        write(`${id}-eco-name`, now.now ? 'km/l adesso' : 'km/l');
+        write(`${id}-tank-value`, tankShown(r));
+        write(`${id}-tank-name`, tankName(r));
+      },
+    },
+  });
+
+  /* Where one is heading: the rose turns, the car always points up. */
+  const rose = { x: 0, y: 0, from: 0, to: 360, max: 360 };
+  MONITORS.push({
+    name: 'Bussola', ground: '#071a24', ink: '#f0fbff', dim: '#8fb0bf', hot: '#ff6b4a', line: '#1f4152', font: 'Barlow',
+    defs: '<radialGradient id="bu-sea"><stop stop-color="#12465c"/><stop offset="1" stop-color="#06141c"/></radialGradient>',
+    back: (w, h) => `<rect width="${w}" height="${h}" fill="url(#bu-sea)"/>`,
+    speed: {
+      still: id => `<circle r="94" fill="#04121a" stroke="#2c6079" stroke-width="2"/><circle r="53" fill="#0a2a39"/>
+        ${text(`${id}-digits`, 0, 9, 48, 'digits', '', 92)}${text(`${id}-unit`, 0, 23, 11, 'dim', 'km/h')}
+        ${text(`${id}-way`, 0, 42, 15, 'digits', '', 70)}`,
+      moves: id => `<g id="${id}-rose" style="transition:transform .6s linear">${marks(rose, 10, 90, 84, 1.1, '#5f8ea3')}${marks(rose, 30, 90, 80, 2.2)}
+        ${['N', '30', '60', 'E', '120', '150', 'S', '210', '240', 'O', '300', '330'].map((name, i) => `<text font-size="${i % 3 ? 10 : 20}" class="${i % 3 ? 'dim' : 'digits'}" ${i ? '' : 'style="fill:#ff6b4a"'}
+          transform="rotate(${i * 30}) translate(0 ${i % 3 ? -68 : -62})">${name}</text>`).join('')}</g>
+        <path fill="#ff6b4a" d="M0 -84l-8 -15h16z"/>`,
+      turn() {},
+      figures(id, r) {
+        write(`${id}-way`, known(r.bearing) ? `${compass(r.bearing)} ${number(r.bearing)}°` : 'direzione –');
+        if (!known(r.bearing)) return;
+        const it = $(`${id}-rose`), old = +it.dataset.angle || 0;
+        // The short way round, also across the north.
+        const angle = old + ((-r.bearing - old) % 360 + 540) % 360 - 180;
+        it.dataset.angle = angle;
+        it.style.transform = `rotate(${angle.toFixed(1)}deg)`;
+      },
+    },
+  });
+
+  /* The last ten minutes, to see at once whether one is driving well. */
+  MONITORS.push({
+    name: 'Grafico', wide: 1.95, ground: '#0c1118', ink: '#f3f7fb', dim: '#94a3b5', hot: '#ffb52e', line: '#253142', font: 'Barlow',
+    defs: fall('gr-sky', '#141d29', '#090d13'), back: (w, h) => `<rect width="${w}" height="${h}" fill="url(#gr-sky)"/>`,
+    speed: {
+      still: id => `<rect x="-28" y="-94" width="216" height="188" rx="14" fill="#ffffff0c"/>
+        ${text(`${id}-digits`, -112, 22, 88, 'digits', '', 150)}${text(`${id}-unit`, -112, 44, 15, 'dim', 'km/h')}
+        <text class="left" x="-14" y="-72" font-size="14">Consumo, ultimi 10 minuti</text>
+        <path stroke="#ffffff22" d="M-14 70H174M-14 20H174M-14 -30H174"/>
+        <path id="${id}-area" opacity=".22"/><path id="${id}-line" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <text id="${id}-mean" class="left dim" x="-14" y="87" font-size="12.5" data-room="110"></text>
+        <text id="${id}-now" class="right" x="174" y="87" font-size="12.5" data-room="80"></text>`,
+      moves: () => '', turn() {},
+      figures(id, r) {
+        const mean = plot(id, { x: -14, y: -58, w: 188, h: 128 }, '#ffb52e');
+        write(`${id}-mean`, `media ${number(mean, 1)} litri/ora`);
+        write(`${id}-now`, `ora ${number(r.litresPerHour || 0, 1)}`);
+      },
+    },
+  });
+
+  /* The tank seen through a porthole: its level is what is left. */
+  MONITORS.push({
+    name: 'Energia', has: ['carburante'], ground: '#04141c', ink: '#ffffff', dim: '#93b7c2', hot: '#22d3c5', line: '#173b48', font: 'Jost',
+    defs: fall('en-sky', '#0b2c3a', '#030d13') + fall('en-water', '#2ff0d2', '#0a7fa8') + '<clipPath id="en-glass"><circle r="84"/></clipPath>',
+    back: (w, h) => `<rect width="${w}" height="${h}" fill="url(#en-sky)"/>`,
+    speed: {
+      still: () => '<circle r="95" fill="none" stroke="#1d5263" stroke-width="3"/><circle r="84" fill="#07202b"/>',
+      moves: id => `<g clip-path="url(#en-glass)"><g id="${id}-level"><path fill="#22d3c5" opacity=".45" d="M-100 -4Q-75 -14 -50 -4T0 -4T50 -4T100 -4V190H-100z"/>
+          <path fill="url(#en-water)" d="M-100 2Q-75 11 -50 2T0 2T50 2T100 2V190H-100z"/></g></g>
+        <g style="paint-order:stroke" stroke="#04222d" stroke-width="7" stroke-linejoin="round">${text(`${id}-digits`, 0, 14, 72, 'digits', '', 130)}${text(`${id}-tank`, 0, 58, 19, 'digits', '', 110)}</g>
+        <g style="paint-order:stroke" stroke="#04222d" stroke-width="4" stroke-linejoin="round">${text('', 0, 31, 13, '', 'km/h')}${text(`${id}-name`, 0, 72, 11, '', '', 80)}</g>`,
+      turn: (id, _, now) => $(`${id}-level`).setAttribute('transform', `translate(0 ${(84 - 168 * now.tank / 100).toFixed(1)})`),
+      figures(id, r) {
+        write(`${id}-tank`, tankShown(r));
+        write(`${id}-name`, tankName(r));
+      },
+    },
+  });
+
+  /* Green is money saved, red money burnt, against one's own average. */
+  const purse = { x: 0, y: 0, from: -115, to: 115, max: 100 };
+  const TINTS = ['#ff3b3b', '#ff7a2f', '#ffc02e', '#b7e234', '#3fd67a'];
+  MONITORS.push({
+    name: 'Risparmio', has: ['cent'], ground: '#0d120f', ink: '#f6fff9', dim: '#9db3a5', hot: '#3fd67a', line: '#26382d', font: 'Barlow',
+    defs: glow('ri-leaf', '#1c4a30', 0), back: (w, h) => `<rect width="${w}" height="${h}" fill="#0d120f"/><ellipse cx="${w / 2}" cy="${h / 2}" rx="${w * .45}" ry="${h * .8}" fill="url(#ri-leaf)"/>`,
+    speed: {
+      still: id => TINTS.map((c, i) => `<path fill="none" stroke="${c}" stroke-width="16" d="${arc(purse, -115 + i * 46 + 1.2, -115 + (i + 1) * 46 - 1.2, 86)}"/>`).join('') +
+        text(`${id}-digits`, 0, 14, 70, 'digits', '', 118) + text(`${id}-unit`, 0, 31, 13, 'dim', 'km/h') +
+        text(`${id}-cost`, 0, 62, 26, 'digits', '', 120) + text(`${id}-cost-name`, 0, 76, 11.5, 'dim', '', 110) +
+        '<text class="dim" x="-74" y="62" font-size="11">spendi</text><text class="dim" x="74" y="62" font-size="11">risparmi</text>',
+      moves: id => `<g id="${id}-hand"><path fill="#fff" stroke="#0d120f" stroke-width="2" d="M0 -98l-8 24h16z" transform="rotate(180 0 -86)"/></g>`,
+      turn: (id, _, now) => point(`${id}-hand`, purse, now.saving),
+      figures(id, r) {
+        const km = cost(r);
+        write(`${id}-cost`, `${number(km.value, 1)} cent`);
+        write(`${id}-cost-name`, km.now ? 'al km adesso' : 'al km');
+      },
+    },
+  });
+
+  /* A road of light towards the sunset: the faster, the farther it lights up. */
+  const RUNGS = 9, rung = i => { const y = 14 + 82 * (1 - i / RUNGS) ** 2, half = 12 + (y - 8) * 1.05; return `M${-half.toFixed(1)} ${y.toFixed(1)}H${half.toFixed(1)}`; };
+  MONITORS.push({
+    name: 'Strada', wide: 1.95, ground: '#0a0420', ink: '#ffffff', dim: '#b9a6e6', hot: '#ff4fd8', line: '#3b2170', font: 'Saira', css: '#sheet .big { font-family: Michroma, sans-serif; }',
+    defs: fall('st-sky', '#0a0420', '#2a0b52', '#0a0420') + fall('st-sun', '#ffd35c', '#ff4fa0') + '<clipPath id="st-all"><path d="M-190 0H190V100H-190z"/></clipPath><clipPath id="st-half"><path d="M-190 -100H190V6H-190z"/></clipPath>',
+    back: (w, h) => `<rect width="${w}" height="${h}" fill="url(#st-sky)"/>`,
+    speed: {
+      still: id => `<g clip-path="url(#st-half)"><circle cy="4" r="94" fill="url(#st-sun)" opacity=".5"/>${range(5, i => `<path stroke="#1b0840" stroke-width="${1.5 + i}" d="M-100 ${-34 + i * 9}H100"/>`)}</g>
+        <path stroke="#6a35c9" fill="none" clip-path="url(#st-all)" d="M-190 6H190${range(7, i => `M${(i + 1) * 12} 6L${(i + 1) * 62} 100M${-(i + 1) * 12} 6L${-(i + 1) * 62} 100`)}"/>
+        <path fill="#0a0420" d="M-12 6H12L108 100H-108z"/><path fill="none" stroke="#35e7ff" stroke-width="2.5" d="M-12 6L-108 100M12 6L108 100"/>
+        <g style="paint-order:stroke" stroke="#1b0840" stroke-width="8" stroke-linejoin="round">${text(`${id}-digits`, 0, -22, 62, 'big', '', 190)}</g>
+        <text y="-3" font-size="12" style="paint-order:stroke" stroke="#1b0840" stroke-width="4">km/h</text>`,
+      moves: id => range(RUNGS, i => `<path id="${id}-${i}" stroke="#ff4fd8" stroke-width="${(6.5 - i * .6).toFixed(1)}" d="${rung(i)}"/>`),
+      turn: (id, value) => light(id, RUNGS, value / 150),
+    },
+  });
+
+  /* Lamps in rows, as on the boards over the motorway. */
+  const FONT = ['01110100011001110101110011000101110', '00100011000010000100001000010001110', '01110100010000100010001000100011111', '11111000100010000010000011000101110',
+    '00010001100101010010111110001000010', '11111100001111000001000011000101110', '00110010001000011110100011000101110', '11111000010001000100010000100001000',
+    '01110100011000101110100011000101110', '01110100011000101111000010001001100'];
+  const DOT = 11.2, spot = (d, i) => [-154 + d * DOT * 6.6 + (i % 5) * DOT, -84 + Math.floor(i / 5) * DOT];
+  MONITORS.push({
+    name: 'Matrice', wide: 1.95, has: ['km/l'], ground: '#0b0b0c', ink: '#fff7ea', dim: '#aaa294', hot: '#ffd166', line: '#34322e', font: 'Saira',
+    defs: '<pattern id="ma-net" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.500" fill="#19191b"/></pattern>',
+    back: (w, h) => `<rect width="${w}" height="${h}" fill="#0b0b0c"/><rect width="${w}" height="${h}" fill="url(#ma-net)"/>`,
+    speed: {
+      still: id => `<rect x="-188" y="-98" width="376" height="196" rx="12" fill="#0b0b0c" stroke="#34322e"/>
+        ${range(105, i => { const [x, y] = spot(Math.floor(i / 35), i % 35); return `<circle id="${id}-dot-${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.600" fill="#26251f"/>`; })}
+        ${text(`${id}-unit`, 128, -62, 21, '', 'km/h')}${text(`${id}-eco`, 128, -20, 32, 'digits', '', 90)}${text(`${id}-eco-unit`, 128, -4, 12, 'dim', '', 90)}
+        ${range(32, i => `<circle cx="${-172 + i * 11.1}" cy="32" r="4" fill="#26251f"/>`)}
+        ${range(12, i => `<text class="dim" x="${(-172 + i * 20 / 220 * 31 * 11.1).toFixed(1)}" y="58" font-size="12">${i * 20}</text>`)}
+        ${text(`${id}-sky`, 0, 85, 16, '', '', 350)}`,
+      moves: id => range(32, i => `<circle id="${id}-${i}" cx="${-172 + i * 11.1}" cy="32" r="4.400" fill="${i > 18 ? '#ff5a3c' : '#ffd166'}"/>`),
+      turn: (id, value) => light(id, 32, value / 220),
+      figures(id, r) {
+        const digits = known(r.kmh) ? String(Math.round(r.kmh)).padStart(3) : '   ', now = economy(r);
+        for (let i = 0; i < 105; i++) {
+          const n = digits[Math.floor(i / 35)];
+          $(`${id}-dot-${i}`).setAttribute('fill', n !== ' ' && FONT[n][i % 35] === '1' ? '#fff3d6' : '#26251f');
+        }
+        write(`${id}-eco`, now.shown);
+        write(`${id}-eco-unit`, now.now ? 'km/l adesso' : 'km/l');
+        write(`${id}-sky`, [weather(r) && weather(r).join(', '), known(r.bearing) && `direzione ${compass(r.bearing)}`].filter(Boolean).join(', ') || 'Buon viaggio');
+      },
+    },
+  });
+
   /** What fills the figures around the dials, most useful first; there are always enough. */
   const board = r => {
     const km = cost(r);
@@ -223,8 +439,15 @@ const MONITORS = [];
   };
 
   /** Where everything goes in [w] by [h]: the dials, each with its size, and the boxes of figures. */
-  const compose = (w, h, twin) => {
+  const compose = (w, h, twin, wide = 1) => {
     const shape = w / h, pad = Math.min(w, h) * .03, boxes = [], dials = [];
+    // A wide one takes the width, unless there is some to spare for figures beside it.
+    if (wide > 1 && shape < 2.9) {
+      const foot = shape > 2.25 ? h * .24 : h - Math.min(h * .58, (w - 2 * pad) / wide), columns = shape < 1.25 ? 2 : 4;
+      const d = Math.min(h - foot - pad, (w - 2 * pad) / wide), room = h - d - pad * 2;
+      const rows = clamp(Math.floor(room / (w / columns * .38)), 1, 3);
+      return { dials: [[w / 2, pad + d / 2, d]], boxes: [[pad * 2, d + pad * 1.5, w - 4 * pad, room, columns, rows]] };
+    }
     // Upright: the speed alone, and the figures below it.
     if (shape < 1.25) {
       const d = Math.min(w - 2 * pad, h * .58), rows = Math.max(1, Math.min(3, Math.floor((h - d) / (w * .2))));
@@ -232,18 +455,18 @@ const MONITORS = [];
     }
     // The whole screen: one more row of figures at its foot.
     const foot = shape < 2.25 ? h * .2 : 0, high = h - foot;
-    const d = Math.min(high - 2 * pad, w * (!twin ? .42 : foot ? .36 : .4));
+    const d = Math.min(high - 2 * pad, w * (wide > 1 ? .55 / wide : !twin ? .42 : foot ? .36 : .4));
     const y = pad + (high - pad) / 2;
     if (twin) {
       // Not farther apart than one can look at together.
       const gap = Math.min(w - 2 * d - 2 * pad, d * 2.5), x = (w - gap) / 2;
       dials.push([x - d / 2, y, d], [x + gap + d / 2, y, d]);
-      const wide = gap > d * .95;
-      boxes.push([x + pad, y - d * .43, gap - 2 * pad, d * .86, wide ? 2 : 1, 2]);
+      const columns = gap > d * .95 ? 2 : 1;
+      boxes.push([x + pad, y - d * .43, gap - 2 * pad, d * .86, columns, 2]);
     } else {
       dials.push([w / 2, y, d]);
-      const side = Math.min((w - d) / 2 - 2 * pad, d * 1.35), wide = side > d * .95;
-      for (const x of [w / 2 - d / 2 - pad - side, w / 2 + d / 2 + pad]) boxes.push([x, y - d * .43, side, d * .86, wide ? 2 : 1, 2]);
+      const half = d * wide / 2, side = Math.min(w / 2 - half - 2 * pad, d * 1.35), columns = side > d * .95 ? 2 : 1;
+      for (const x of [w / 2 - half - pad - side, w / 2 + half + pad]) boxes.push([x, y - d * .43, side, d * .86, columns, 2]);
     }
     if (foot) boxes.push([pad * 2, high, w - 4 * pad, foot - pad, 4, 1]);
     return { dials, boxes };
@@ -251,7 +474,7 @@ const MONITORS = [];
 
   /** Turns one of them into what common.js draws, for a place [w] by [h] that starts at [left]. */
   MONITORS.build = (it, left, w, h) => {
-    const { dials, boxes } = compose(w, h, it.twin);
+    const { dials, boxes } = compose(w, h, it.twin, it.wide);
     const names = dials.length > 1 ? ['speed', 'eco'] : ['speed'];
     const seat = (name, i, body) => `<g class="dial" transform="translate(${left + dials[i][0]} ${dials[i][1]}) scale(${dials[i][2] / 200})">${body}</g>`;
     const cells = [], lines = [];
@@ -268,7 +491,7 @@ const MONITORS = [];
     return {
       name: it.name, ground: it.ground,
       hands: {
-        speed: { max: 220, read: r => r.kmh }, eco: { max: 30, read: r => economy(r).value },
+        ...HANDS,
         ...it.drums && { km: { max: 99999, read: r => r.tripKm }, euro: { max: 99999, read: r => r.tripEuro } },
       },
       build: () => `<style>#sheet { color: ${it.ink}; } #sheet text { font-family: ${it.font}, sans-serif; } #sheet .dim { fill: ${it.dim}; }
@@ -287,8 +510,11 @@ const MONITORS = [];
           write('eco-digits', now.shown);
           write('eco-unit', now.now ? 'km/l adesso' : 'km/l');
         }
+        for (const n of names) if (it[n].figures) it[n].figures(n, r);
         // With one dial the consumption is a figure like the others, the first.
-        const list = names.length > 1 ? board(r) : [[now.shown, now.now ? 'km/l adesso' : 'km/l'], ...board(r)];
+        const list = (names.length > 1 ? board(r) : [[now.shown, now.now ? 'km/l adesso' : 'km/l'], ...board(r)])
+          // Not twice what the dial itself says; the average is something else.
+          .filter(([, label]) => label === 'km/l in media' || !(it.has || []).some(own => label.startsWith(own)));
         cells.forEach((_, i) => {
           const [value, label] = list[i] || ['', ''];
           write(`cell-${i}`, value);
@@ -297,7 +523,7 @@ const MONITORS = [];
         });
       },
       draw(now) {
-        for (const n of names) it[n].turn(n, now[n]);
+        for (const n of names) it[n].turn(n, now[n], now);
         if (!it.drums) return;
         roll(roller('speed'), now.km * 10, 5);
         if (names.length > 1) roll(roller('eco'), now.euro * 100, 5);

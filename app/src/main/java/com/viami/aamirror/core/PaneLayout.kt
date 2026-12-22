@@ -44,7 +44,7 @@ enum class PaneLayout(val key: String) {
         private const val CORNER_WIDTH = 0.4f
         private const val CORNER_HEIGHT = 0.7f
         private const val DASH_HEIGHT = 0.335f
-        private const val DASH_SHARE = 0.58f
+        private const val DASH_SHARE = 0.52f
         private const val STRIP_HEIGHT = 0.25f
         private const val STRIP_SHARE = 0.42f
 

@@ -21,14 +21,6 @@ SIDE = [(2.0, -.38), (1.7, -.356), (1.4, -.337), (1.21, -.334), (1.15, -.344), (
 at = lambda i: i / (len(SIDE) - 1)
 
 
-def bonnet(mat, z=-.43, crown=.03, wings=0):
-    """What one sees of it over the dash; [wings] raises the mudguards."""
-    xs, ys = np.linspace(-1.7, 2.1, 160), np.linspace(1.9, 3.6, 50)
-    bell = lambda x, c, w: math.exp(-((x - c) / w) ** 2)
-    top = lambda x: z + crown * (1 - ((x - .25) / 1.5) ** 2) + wings * (bell(x, -.75, .36) + bell(x, 1.25, .36))
-    grid([[(x, y, top(x) - .022 * (y - 1.9) ** 2 - max(0, 2.1 - y) * 1.2) for x in xs] for y in ys], mat)
-
-
 def spokes(wheel, sides, y, thick, mat, bevel=.004):
     for o in sides:
         cut([o], y, thick, bevel, mat)
@@ -50,7 +42,6 @@ def rossa():
     dash.band(.30, 1.3, at(6.4), at(7.6), fibre, .017, .008)
     dash.seam(at(4.4), thread)
     dash.seam(at(8.95), thread)
-    bonnet(paint('#b00c07'), -.415, .02, .05)
     inner = rounded(0, -.322, .40, .152, .07)
     shell = spline([(-.235, -.33), (-.19, -.245), (-.09, -.212), (0, -.200), (.09, -.212), (.19, -.245), (.235, -.33),
                     (.19, -.405), (0, -.418), (-.19, -.405)], 12, True)[::-1]
@@ -118,7 +109,6 @@ def elettrica():
     dash.band(-1.15, 1.3, at(5.28), at(5.5), dark, .008, .002)
     dash.band(-1.15, 1.3, at(6.62), at(6.72), material('#fff1dc', .4, glow=2.2), .013, .0015)
     dash.seam(at(8.4), material('#b9b6b0', .7), by=.011)
-    bonnet(paint('#d9dcdf'), -.425, .02, .03)
     box(.45, 1.125, -.44, .10, .03, .12, .01, dark)
     screen(.45, -.335, .45, .262, satin, gloss(), .012, .007, .010)
 
@@ -149,7 +139,6 @@ def spider():
     dash.band(-1.15, 1.3, at(9.6), at(11), tan, .008, .004)
     dash.seam(at(5.35), thread, by=.0085)
     dash.band(-1.15, 1.3, at(5.85), at(5.98), bright, .003, .001)
-    bonnet(green, -.41, .02, .055)
     for x, z, r in ((-.107, -.352, .086), (.107, -.352, .086), (.385, -.352, .046), (.495, -.352, .046), (.605, -.352, .046)):
         ring(x, 1.098, z, r + .005, .0062, bright)
         cut([ellipse(x, z, r + .002, r + .002)], D - .0005, .004, .0005, dark)
@@ -197,7 +186,6 @@ def crossover():
     dash.seam(at(4.3), thread)
     dash.seam(at(6.9), thread, by=.0125)
     dash.band(-1.15, 1.3, at(8.95), at(9.05), material('#3fa9ff', .4, glow=2.5), .006, .0015)
-    bonnet(paint('#0e3a6b'), -.415, .03, .03)
     inner, outer = rounded(0, -.325, .372, .148, .022), rounded(0, -.322, .416, .19, .045)
     hood(resample(inner), resample(outer), leather('#17181a', .55), dark)
     cut([inner], D + .001, .004, .0005, gloss())
@@ -231,7 +219,6 @@ def toro():
     dash.band(-1.15, 1.3, at(6.51), at(6.6), lime, .012, .001)
     dash.seam(at(4.3), lime)
     dash.seam(at(8.3), lime, by=.0105)
-    bonnet(paint('#6cae00'), -.415, .015, .055)
     corner = lambda pts: np.vstack([np.linspace(a, b, 14, endpoint=False) for a, b in zip(np.array(pts, float), np.roll(np.array(pts, float), -1, 0))])
     inner = corner([(.20, -.30), (.165, -.248), (-.165, -.248), (-.20, -.30), (-.20, -.362), (-.165, -.396), (.165, -.396), (.20, -.362)])
     outer = corner([(.245, -.30), (.185, -.216), (-.185, -.216), (-.245, -.30), (-.245, -.375), (-.19, -.418), (.19, -.418), (.245, -.375)])
@@ -276,7 +263,6 @@ def berlina():
     dash.band(-1.15, 1.3, at(8.82), at(8.93), satin, .012, .001)
     dash.seam(at(4.3), thread)
     dash.seam(at(9.4), thread, by=.0125)
-    bonnet(paint('#20242b'), -.415, .035, .03)
     # A single sheet of glass, from the driver to the middle.
     box(.250, D + .012, -.325, .926, .016, .176, .008, satin)
     cut([rounded(.250, -.325, .916, .168, .022)], D - .001, .003, .0012, gloss())

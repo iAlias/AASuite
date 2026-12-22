@@ -10,6 +10,7 @@
  *                instruments and the screen in the middle, or with one of them
  *   middle       [with both, with one]: the height to centre on
  *   wheel        [x, y] it turns around
+ *   over         [top, foot] of what shows below the map: from the wheel's rim to the instruments
  *   build()      the SVG of what stays, moving() of what moves
  *   figures(r)   writes the readings, twice a second
  *   hands        what moves smoothly: name -> { max, read(r) }
@@ -321,11 +322,13 @@ function layout() {
   if (!inside) return onlyInstruments(chosen, left, width, height);
   // In a tall or a small place only one thing can be big enough to read.
   const alone = width < height * 1.3 || width < 620;
-  const [from, to] = alone ? chosen.one : chosen.both;
-  const scale = Math.max(width / (to - from), innerHeight / H, innerWidth / W);
+  const [from, to] = alone ? chosen.one : chosen.both, [top, foot] = chosen.over;
+  // On a wide screen the height is what is short: the instruments have to fit in it.
+  const scale = Math.max(innerHeight / H, innerWidth / W,
+    latest.over ? Math.min(width / (to - from), innerHeight / (foot - top)) : width / (to - from));
   const x = clamp(left + width / 2 - (from + to) / 2 * scale, innerWidth - W * scale, 0);
-  // Over the map the picture starts from the windscreen, elsewhere it centres on what is to be read.
-  const y = latest.over && !alone ? 0
+  // Below the map the picture starts from the wheel, elsewhere it centres on what is to be read.
+  const y = latest.over ? Math.max(-top * scale, innerHeight - H * scale)
     : clamp(height / 2 - chosen.middle[+alone] * scale, innerHeight - H * scale, 0);
   use(chosen);
   if (latest.over) document.body.style.background = 'none';

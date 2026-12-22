@@ -18,7 +18,7 @@
     name: 'Rossa',
     ground: '#0d0c0d',
     both: [450, 1378], one: [505, 935], middle: [235, 235],
-    wheel: [720, 435],
+    wheel: [720, 435], over: [40, 322],
     hands: { speed: { max: 220, read: r => r.kmh } },
 
     build: () => `<style>.rossa { color: ${INK}; } .rossa .dim { fill: ${DIM}; } .rossa .low { fill: #ffb020; }

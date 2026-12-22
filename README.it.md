@@ -144,7 +144,7 @@ Le app che usi di più si aprono dal menu dell'auto con un tocco, come EZVIZ.
 
 ### Cruscotto
 
-Velocità, consumo e spesa del viaggio in dodici cruscotti digitali, senza
+Velocità, consumo e spesa del viaggio in ventuno cruscotti digitali, senza
 adattatori: il pulsante con i tre riquadri li mostra tutti insieme, si scorre e
 si tocca quello che si vuole. La stessa scelta c'è sul telefono, in **Configura
 il cruscotto**.
@@ -156,14 +156,15 @@ il cruscotto**.
 | ![Cruscotto Elettrica](docs/screenshots/dashboard-elettrica.png) | ![Cruscotto Toro](docs/screenshots/dashboard-toro.png) | ![Cruscotto Rossa](docs/screenshots/dashboard-rossa.png) |
 
 Crossover (quello predefinito), Elettrica, Rossa, Spider, Toro, Berlina,
-Classica, Carbonio, Futura, Rally, Ibrida e Notte: solo gli strumenti, a tutto
+Classica, Carbonio, Futura, Rally, Ibrida, Notte, Orbita, Barra, Colonne,
+Bussola, Grafico, Energia, Risparmio, Strada e Matrice: solo gli strumenti, a tutto
 schermo o nello spazio che hanno. Con la mappa stanno in una fascia in basso:
 
 ![La mappa sopra e il cruscotto Crossover sotto](docs/screenshots/dashboard-car.png)
 
 In cima alla schermata di scelta, **Con sterzo e abitacolo** mostra i primi sei
 dentro la loro auto, disegnata in 3D senza marchi: il volante gira con le curve
-e la mappa si vede oltre il parabrezza.
+e la mappa resta libera sopra la plancia, senza cofano davanti.
 
 | Dato | Da dove arriva |
 |---|---|

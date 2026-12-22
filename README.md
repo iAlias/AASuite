@@ -138,7 +138,7 @@ The apps you use most open from the car menu with one tap, as EZVIZ does.
 
 ### Dashboard
 
-Speed, fuel economy and trip cost on twelve digital dashboards, with no adapter:
+Speed, fuel economy and trip cost on twenty-one digital dashboards, with no adapter:
 the button with the three tiles shows them all, to scroll through and tap. The
 same choice is on the phone, under **Configura il cruscotto**.
 
@@ -149,14 +149,15 @@ same choice is on the phone, under **Configura il cruscotto**.
 | ![Elettrica dashboard](docs/screenshots/dashboard-elettrica.png) | ![Toro dashboard](docs/screenshots/dashboard-toro.png) | ![Rossa dashboard](docs/screenshots/dashboard-rossa.png) |
 
 Crossover (the default), Elettrica, Rossa, Spider, Toro, Berlina, Classica,
-Carbonio, Futura, Rally, Ibrida and Notte: the instruments alone, filling the
+Carbonio, Futura, Rally, Ibrida, Notte, Orbita, Barra, Colonne, Bussola,
+Grafico, Energia, Risparmio, Strada and Matrice: the instruments alone, filling the
 screen or whatever place they get. With the map they take a strip at the foot:
 
 ![The map above and the Crossover dashboard below](docs/screenshots/dashboard-car.png)
 
 At the top of that screen, **Con sterzo e abitacolo** shows the first six inside
 their car, drawn in 3D with no brands on it: the wheel turns with the bends and
-the map shows through the windscreen.
+the map stays clear above the dash, with no bonnet in front of it.
 
 | Reading | Where it comes from |
 |---|---|

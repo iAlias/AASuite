@@ -31,7 +31,7 @@
     name: 'Spider',
     ground: '#0d1a13',
     both: [500, 1390], one: [505, 935], middle: [262, 262],
-    wheel: [720, 430],
+    wheel: [720, 430], over: [63, 352],
     hands: {
       speed: { max: 220, read: r => r.kmh },
       eco: { max: 30, read: r => economy(r).value },
