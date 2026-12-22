@@ -16,6 +16,18 @@ class PaneLayoutTest {
     private val screen = FitRect(0, 0, 800, 480)
 
     @Test
+    fun `the instruments alone stand below the map, never over it`() {
+        val whole = FitRect(0, 0, 1280, 720)
+        val (map, strip) = PaneLayout.aboveInstruments(whole, whole)
+        assertEquals(FitRect(0, 0, 1280, 418), map)
+        assertEquals(FitRect(0, 418, 1280, 302), strip)
+        // What the car keeps at the foot comes on top of what they need.
+        val (_, taller) = PaneLayout.aboveInstruments(whole, FitRect(0, 0, 1280, 640))
+        assertEquals(268 + 80, taller.height)
+        assertEquals(720, taller.y + taller.height)
+    }
+
+    @Test
     fun `side by side they share the width and never overlap`() {
         for (layout in listOf(PaneLayout.HALVES, PaneLayout.THIRDS)) {
             val (main, second) = layout.places(screen, screen, 1.78f)

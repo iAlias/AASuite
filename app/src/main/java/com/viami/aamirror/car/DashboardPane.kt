@@ -20,6 +20,9 @@ import org.json.JSONObject
 /** The instrument cluster: a page of the app's own, fed with [VehicleMonitor]'s data. */
 object DashboardPane : Pane by DashboardDisplay {
 
+    /** Only the list of the dashboards has anything to scroll. */
+    override val scrolls: Boolean get() = Stage.choosing
+
     private const val REFRESH_MS = 200L
     private const val HINT_MS = 20_000L
 
@@ -59,6 +62,7 @@ object DashboardPane : Pane by DashboardDisplay {
     override fun close() {
         clock.removeCallbacks(beat)
         VehicleMonitor.dashboardOpen = false
+        Stage.choosing = false
         DashboardDisplay.close()
     }
 
@@ -81,6 +85,7 @@ object DashboardPane : Pane by DashboardDisplay {
         val weather = OpenMeteo.weather.takeIf { config.weather }
         return JSONObject()
             .put("style", config.style)
+            .put("interior", config.interior)
             .put("kmh", state.kmh)
             .put("kmPerLitre", state.kmPerLitre)
             .put("litresPerHour", state.litresPerHour)

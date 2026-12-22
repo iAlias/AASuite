@@ -144,30 +144,26 @@ Le app che usi di più si aprono dal menu dell'auto con un tocco, come EZVIZ.
 
 ### Cruscotto
 
-Velocità, consumo e spesa del viaggio in sei cruscotti, senza adattatori: il
-pulsante con i tre riquadri li mostra tutti insieme, e si tocca quello che si
-vuole. La stessa scelta c'è sul telefono, in **Configura il cruscotto**.
+Velocità, consumo e spesa del viaggio in dodici cruscotti digitali, senza
+adattatori: il pulsante con i tre riquadri li mostra tutti insieme, si scorre e
+si tocca quello che si vuole. La stessa scelta c'è sul telefono, in **Configura
+il cruscotto**.
 
-![La schermata di scelta con i sei cruscotti](docs/screenshots/dashboards.png)
+![La schermata di scelta dei cruscotti](docs/screenshots/dashboards.png)
 
 | Elettrica | Toro | Rossa |
 |---|---|---|
 | ![Cruscotto Elettrica](docs/screenshots/dashboard-elettrica.png) | ![Cruscotto Toro](docs/screenshots/dashboard-toro.png) | ![Cruscotto Rossa](docs/screenshots/dashboard-rossa.png) |
 
-| Cruscotto | Com'è |
-|---|---|
-| Crossover | La plancia di un crossover giapponese: due strumenti digitali in uno schermo curvo, lo schermo del viaggio e il grafico dei consumi. È quello predefinito |
-| Elettrica | Niente strumenti dietro il volante, solo un grande schermo al centro: l'auto nella sua corsia, i consumi e il viaggio |
-| Rossa | Supercar italiana: grande strumento giallo tra due display, volante in carbonio con le palette |
-| Spider | Roadster anni Sessanta: strumenti cromati, contatori a rulli, volante in legno |
-| Toro | Tutto spigoli: la velocità accende una fascia di lame, i dati stanno attorno a un esagono |
-| Berlina | Berlina tedesca: un solo vetro largo con gli strumenti e lo schermo del viaggio |
+Crossover (quello predefinito), Elettrica, Rossa, Spider, Toro, Berlina,
+Classica, Carbonio, Futura, Rally, Ibrida e Notte: solo gli strumenti, a tutto
+schermo o nello spazio che hanno. Con la mappa stanno in una fascia in basso:
 
-Sono abitacoli disegnati in 3D, senza marchi. Le lancette e le cifre sono vive e
-il volante gira con le curve. Con la mappa, il cruscotto sta davanti e la strada
-si vede oltre il parabrezza:
+![La mappa sopra e il cruscotto Crossover sotto](docs/screenshots/dashboard-car.png)
 
-![La mappa vista dal posto di guida del Crossover](docs/screenshots/dashboard-car.png)
+In cima alla schermata di scelta, **Con sterzo e abitacolo** mostra i primi sei
+dentro la loro auto, disegnata in 3D senza marchi: il volante gira con le curve
+e la mappa si vede oltre il parabrezza.
 
 | Dato | Da dove arriva |
 |---|---|
@@ -218,7 +214,7 @@ resta sempre, e toccandolo tornano gli altri.
 - I tocchi arrivano all'app che sta sotto il dito
 - Le pagine e il mirroring restano accanto alla barra e ai pulsanti di Android
   Auto, non sotto; con *riempi schermo* usano invece tutto il display
-- In poco spazio il cruscotto inquadra da solo lo strumento principale
+- In poco spazio il cruscotto tiene da solo lo strumento principale
 - Vale dentro AA Suite: accanto a Maps Android Auto mostra solo la scheda
   multimediale, vedi sotto
 
@@ -230,11 +226,11 @@ Android Auto tiene sullo schermo un solo navigatore alla volta, e Maps non si pu
 incorporare in un'altra app. Per avere mappa e cruscotto insieme ci sono due vie.
 
 **Dentro AA Suite**, con una mappa di OpenStreetMap: il pulsante della mappa nel
-cruscotto apre la mappa con il cruscotto davanti. Non servono chiavi, account né
+cruscotto apre la mappa con il cruscotto sotto. Non servono chiavi, account né
 condizioni da accettare: basta il permesso della posizione.
 
-- Tre disposizioni dal pulsante dello schermo diviso: **dal posto di guida**, con
-  la mappa oltre il parabrezza e il cruscotto davanti, **cruscotto a destra** (grande e piccola) oppure **mappa intera** con il
+- Tre disposizioni dal pulsante dello schermo diviso: **sopra e sotto**, con
+  la mappa in alto e il cruscotto in basso, **cruscotto a destra** (grande e piccola) oppure **mappa intera** con il
   cruscotto in un riquadro
 - La destinazione si cerca dall'auto (a veicolo fermo, come per ogni tastiera),
   si sceglie tra le ultime cinque, oppure si condivide dal telefono: da Google
@@ -365,8 +361,9 @@ si riprende lo schermo vanno avanti senza.
 | `navigation/` | Il navigatore: mappa sull'auto, destinazioni, svolte per Android Auto |
 | `vehicle/` | Dati dell'auto e del viaggio: Android Auto, GPS, barometro, meteo; il cruscotto nella scheda multimediale |
 
-I cruscotti sono in `app/src/main/assets/dashboard/`, un file per stile: due
-immagini dell'abitacolo (plancia e volante) con gli strumenti SVG in mezzo. Le
+I cruscotti sono in `app/src/main/assets/dashboard/`: `monitor.js`
+disegna gli strumenti da soli, gli altri file quelli con l'abitacolo, due
+immagini (plancia e volante) con gli strumenti SVG in mezzo. Le
 immagini si rifanno con [Blender](https://www.blender.org) da `tools/cruscotti/`:
 `blender -b -P abitacoli.py -- rossa <cartella>`, poi
 `python componi.py <cartella> app/src/main/assets/dashboard`.

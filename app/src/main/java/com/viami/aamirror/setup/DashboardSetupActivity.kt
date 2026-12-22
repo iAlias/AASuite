@@ -112,7 +112,7 @@ class DashboardSetupActivity : ComponentActivity() {
             )
         }
         label(getString(R.string.dashboard_styles))
-        form.addView(gallery(config.style))
+        form.addView(gallery(config))
         setContentView(
             ScrollView(this).apply {
                 fitsSystemWindows = true
@@ -124,14 +124,21 @@ class DashboardSetupActivity : ComponentActivity() {
 
     /** The same page as in the car, where a tap chooses the dashboard. */
     @SuppressLint("SetJavaScriptEnabled")
-    private fun gallery(style: String) = WebView(this).apply {
+    private fun gallery(config: VehicleConfig) = WebView(this).apply {
         settings.javaScriptEnabled = true
         // Without one Android keeps the page from showing its own pictures.
         webViewClient = WebViewClient()
-        addJavascriptInterface(StylePicker(applicationContext), "car")
-        loadUrl("file:///android_asset/dashboard/index.html#scegli=${Uri.encode(style)}")
+        val density = resources.displayMetrics.density
+        addJavascriptInterface(
+            StylePicker(applicationContext, onHeight = { pixels ->
+                // As tall as the list: the form around it is what scrolls.
+                layoutParams = layoutParams.apply { height = (pixels * density).toInt() }
+            }),
+            "car",
+        )
+        loadUrl("file:///android_asset/dashboard/index.html#scegli=${Uri.encode(config.style)}${if (config.interior) "&auto" else ""}")
         val metrics = resources.displayMetrics
-        // Two columns of three on a phone, with room for the names.
+        // Until the page tells its own.
         val height = minOf(metrics.widthPixels, metrics.heightPixels) * 1.1f
         layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, height.toInt())
     }

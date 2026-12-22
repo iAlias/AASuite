@@ -45,6 +45,8 @@ enum class PaneLayout(val key: String) {
         private const val CORNER_HEIGHT = 0.7f
         private const val DASH_HEIGHT = 0.335f
         private const val DASH_SHARE = 0.58f
+        private const val STRIP_HEIGHT = 0.25f
+        private const val STRIP_SHARE = 0.42f
 
         /**
          * Where a dashboard goes to look at [area] over it, as from the
@@ -53,6 +55,18 @@ enum class PaneLayout(val key: String) {
         fun belowWindscreen(area: FitRect): FitRect {
             val height = minOf(area.width * DASH_HEIGHT, area.height * DASH_SHARE).toInt()
             return area.copy(y = area.y + area.height - height, height = height)
+        }
+
+        /**
+         * The map above and the instruments at its foot, a strip as wide as
+         * [area]. What the car keeps below [free] is no use to them: they get
+         * that much more.
+         */
+        fun aboveInstruments(area: FitRect, free: FitRect): Pair<FitRect, FitRect> {
+            val hidden = (area.y + area.height - free.y - free.height).coerceIn(0, area.height / 4)
+            val height = minOf(area.width * STRIP_HEIGHT, (area.height - hidden) * STRIP_SHARE).toInt() + hidden
+            val top = area.height - height
+            return area.copy(height = top) to area.copy(y = area.y + top, height = height)
         }
 
         fun fromKey(key: String?, default: PaneLayout = HALVES): PaneLayout =

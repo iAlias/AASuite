@@ -23,6 +23,7 @@ import android.widget.FrameLayout
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.viami.aamirror.car.Pane
+import com.viami.aamirror.car.Stage
 import com.viami.aamirror.core.ArrowKey
 import com.viami.aamirror.core.DesktopSites
 import com.viami.aamirror.core.GesturePoint
@@ -59,9 +60,8 @@ val YouTubeDisplay: WebDisplay = WebDisplay(
 val DashboardDisplay: WebDisplay = WebDisplay(
     homeUrl = "file:///android_asset/dashboard/index.html",
     playsMedia = false,
-    scrolls = false,
     seeThrough = true,
-    bridge = ::StylePicker,
+    bridge = { StylePicker(it) { open -> Stage.choosing = open } },
 )
 
 /** The map, drawn by a page that ships with the app too. */
@@ -84,7 +84,6 @@ class WebDisplay(
     private val logicalWidth: Int? = null,
     private val scrollWithKeys: Boolean = false,
     private val playsMedia: Boolean = true,
-    override val scrolls: Boolean = true,
     private val seeThrough: Boolean = false,
     private val bridge: ((Context) -> Any)? = null,
 ) : Pane {

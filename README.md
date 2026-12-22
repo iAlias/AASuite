@@ -138,30 +138,25 @@ The apps you use most open from the car menu with one tap, as EZVIZ does.
 
 ### Dashboard
 
-Speed, fuel economy and trip cost on six dashboards, with no adapter: the
-button with the three panes shows them all together, and you tap the one you want.
-The same choice is on the phone, under **Configura il cruscotto**.
+Speed, fuel economy and trip cost on twelve digital dashboards, with no adapter:
+the button with the three tiles shows them all, to scroll through and tap. The
+same choice is on the phone, under **Configura il cruscotto**.
 
-![The screen to choose from, with the six dashboards](docs/screenshots/dashboards.png)
+![The screen to choose a dashboard from](docs/screenshots/dashboards.png)
 
 | Elettrica | Toro | Rossa |
 |---|---|---|
 | ![Elettrica dashboard](docs/screenshots/dashboard-elettrica.png) | ![Toro dashboard](docs/screenshots/dashboard-toro.png) | ![Rossa dashboard](docs/screenshots/dashboard-rossa.png) |
 
-| Dashboard | What it looks like |
-|---|---|
-| Crossover | A Japanese crossover: two digital dials in a curved screen, the trip's screen and the consumption graph. This is the default one |
-| Elettrica | Nothing behind the wheel, one large screen in the middle: the car in its lane, consumption and the trip |
-| Rossa | An Italian supercar: a big yellow dial between two displays, a carbon wheel with paddles |
-| Spider | A Sixties roadster: chrome dials, counters on drums, a wooden wheel |
-| Toro | All edges: speed lights a band of blades, and the figures sit around a hexagon |
-| Berlina | A German saloon: one wide pane of glass with the dials and the trip's screen |
+Crossover (the default), Elettrica, Rossa, Spider, Toro, Berlina, Classica,
+Carbonio, Futura, Rally, Ibrida and Notte: the instruments alone, filling the
+screen or whatever place they get. With the map they take a strip at the foot:
 
-They are interiors drawn in 3D, with no brands on them. Hands and figures are
-live, and the wheel turns with the bends. With the map, the dashboard is in front
-of you and the road shows through the windscreen:
+![The map above and the Crossover dashboard below](docs/screenshots/dashboard-car.png)
 
-![The map seen from the driver's seat of the Crossover](docs/screenshots/dashboard-car.png)
+At the top of that screen, **Con sterzo e abitacolo** shows the first six inside
+their car, drawn in 3D with no brands on it: the wheel turns with the bends and
+the map shows through the windscreen.
 
 | Reading | Where it comes from |
 |---|---|
@@ -228,8 +223,8 @@ together.
 dashboard opens the map with the dashboard in front of it. No keys, accounts or terms
 to accept: the location permission is enough.
 
-- Three layouts from the split-screen button: **from the driver's seat**, with the
-  map through the windscreen and the dashboard in front, **dashboard on the right** (large and small) or a **full map** with the dashboard
+- Three layouts from the split-screen button: **above and below**, with the
+  map on top and the dashboard at the foot, **dashboard on the right** (large and small) or a **full map** with the dashboard
   in a corner
 - The destination is searched from the car (when parked, like any keyboard),
   picked from the last five, or shared from the phone: from Google Maps,
@@ -359,8 +354,9 @@ when the car takes the screen back they go on without one.
 | `navigation/` | The navigator: the map in the car, destinations, turns for Android Auto |
 | `vehicle/` | The car's and the trip's data: Android Auto, GPS, barometer, weather; the dashboard in the media card |
 
-The dashboards are in `app/src/main/assets/dashboard/`, one file per style: two
-pictures of the interior (dash and wheel) with SVG instruments in between. The
+The dashboards are in `app/src/main/assets/dashboard/`: `monitor.js` draws
+the instruments alone, the other files the ones inside their car, two pictures
+of the interior (dash and wheel) with SVG instruments in between. The
 pictures are made with [Blender](https://www.blender.org) from `tools/cruscotti/`:
 `blender -b -P abitacoli.py -- rossa <folder>`, then
 `python componi.py <folder> app/src/main/assets/dashboard`.

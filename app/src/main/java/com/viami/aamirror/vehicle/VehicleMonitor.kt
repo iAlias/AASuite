@@ -332,6 +332,10 @@ object VehicleMonitor {
         config = VehicleConfig.load(context).copy(style = name).also { it.save(context) }
     }
 
+    fun showInterior(context: Context, wanted: Boolean) {
+        config = VehicleConfig.load(context).copy(interior = wanted).also { it.save(context) }
+    }
+
     /** Accelerometer and gyroscope only matter to whoever looks at them. */
     fun watchMotion(wanted: Boolean) {
         val sensors = carSensors ?: return

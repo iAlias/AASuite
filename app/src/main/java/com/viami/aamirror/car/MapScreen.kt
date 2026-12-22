@@ -4,6 +4,7 @@ import androidx.car.app.CarContext
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.coroutineScope
 import com.viami.aamirror.R
+import com.viami.aamirror.browser.DashboardDisplay
 import com.viami.aamirror.navigation.Navigation
 import com.viami.aamirror.navigation.Turns
 import kotlinx.coroutines.flow.combine
@@ -28,10 +29,12 @@ class MapScreen(carContext: CarContext) : ModeScreen(carContext, Mode.MAP) {
         if (paired) return
         paired = true
         if (Stage.second == null) Stage.pair(Mode.DASHBOARD)
+        invalidate()
     }
 
     override fun buttons() = listOfNotNull(
         action(R.drawable.ic_place) { screenManager.push(PlacesScreen(carContext)) },
+        if (Stage.second == Mode.DASHBOARD) action(R.drawable.ic_style) { DashboardDisplay.run("window.gallery&&gallery()") } else null,
         if (Navigation.guiding.value) action(R.drawable.ic_close) { Navigation.stop() } else null,
     )
 

@@ -7,11 +7,11 @@
 <!--
   The dashboards. DashboardPane calls show(readings) five times a second; a
   reading nobody can give is simply missing. gallery() shows them all, to
-  choose one. common.js holds what they share, every other script is one of
-  them, in the order of the gallery.
+  choose one. common.js holds what they share, monitor.js the instruments by
+  themselves, every other script the same ones inside their car.
 
   On the phone #scegli=Name opens the gallery and stays there; #prova=Name is
-  one picture of it.
+  one picture of it. With &auto after the name, inside the car.
 -->
 <style>
   @font-face { font-family: Barlow; font-weight: 500; src: url(barlow-500.woff2); }
@@ -43,21 +43,26 @@
   #banner:empty { display: none; }
   #gallery { background: #202327; }
   #gallery:empty { display: none; }
-  #gallery button {
-    position: absolute; padding: 0; border: 0; background: none; color: #fff; overflow: visible;
-    font: 600 16px Barlow, sans-serif;
-  }
-  #gallery iframe {
-    position: absolute; left: 0; top: 0; width: 800px; height: 480px; border: 0;
+  #gallery button { padding: 0; border: 0; background: none; color: #fff; font: 600 1em Barlow, sans-serif; }
+  #bar { display: flex; align-items: center; gap: .5em; padding: 0 .5em; box-sizing: border-box; background: #14161a; }
+  #bar i { flex: 1; }
+  #bar button { height: 74%; padding: 0 .8em; border-radius: .4em; background: #31363d; }
+  #bar .chosen { background: #ffd23c; color: #111; }
+  #list { position: absolute; left: 0; right: 0; bottom: 0; overflow-x: hidden; overflow-y: auto; }
+  #list > div { position: relative; }
+  #list .tile { position: absolute; }
+  #list iframe {
+    position: absolute; left: 0; top: 0; width: 800px; height: 400px; border: 0;
     transform-origin: 0 0; pointer-events: none;
   }
-  #gallery span { position: absolute; left: 0; right: 0; bottom: 0; white-space: nowrap; }
-  #gallery .chosen { outline: 3px solid #ffd23c; outline-offset: 2px; }
+  #list span { position: absolute; left: 0; right: 0; bottom: 0; white-space: nowrap; }
+  #list .chosen { outline: 3px solid #ffd23c; outline-offset: 2px; }
 </style>
 <div id="sheet"></div>
 <div id="banner"></div>
 <div id="gallery"></div>
 <script src="common.js"></script>
+<script src="monitor.js"></script>
 <script src="elettrica.js"></script>
 <script src="rossa.js"></script>
 <script src="spider.js"></script>

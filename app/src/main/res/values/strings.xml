@@ -95,7 +95,7 @@
     <string name="out_of_range">Scrivi un numero da %1$s a %2$s</string>
     <string name="measured_average">Consumo misurato dal livello del carburante: %1$s km/l. Il cruscotto usa questo.</string>
     <string name="last_trip">Ultimo viaggio: %1$s km, %2$s €, %3$s km/l.</string>
-    <string name="dashboard_styles">Tocca il cruscotto che vuoi vedere in auto. Li trovi tutti anche lì, con il pulsante dei tre riquadri.</string>
+    <string name="dashboard_styles">Tocca il cruscotto che vuoi vedere in auto, da solo o con lo sterzo e l\'abitacolo intorno. Li trovi tutti anche lì, con il pulsante dei tre riquadri.</string>
     <string name="car_shares">La tua auto comunica: %1$s. Non comunica: %2$s.</string>
     <string name="dashboard_saved">Salvato</string>
     <string name="dashboard_needs_permission">Consenti posizione e dati dell\'auto sul telefono</string>

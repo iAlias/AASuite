@@ -23,6 +23,7 @@ import androidx.car.app.connection.CarConnection
 import com.viami.aamirror.core.FitRect
 import com.viami.aamirror.core.MirrorSettings
 import com.viami.aamirror.core.PaneLayout
+import com.viami.aamirror.vehicle.VehicleMonitor
 
 /** Something that can be on the car screen, alone or next to another. Main thread only. */
 interface Pane {
@@ -109,9 +110,20 @@ object Stage {
             else MirrorSettings.paneLayout = value
         }
 
-    /** The map is the road and the dashboard, on top of it, the car one drives. */
-    val fromTheSeat: Boolean
+    /** The map above, the dashboard at its foot. */
+    private val mapAbove: Boolean
         get() = main == Mode.MAP && second == Mode.DASHBOARD && layout == PaneLayout.STACKED
+
+    /** The map is the road and the dashboard, on top of it, the car one drives. */
+    val fromTheSeat: Boolean get() = mapAbove && VehicleMonitor.config.seated
+
+    /** The list of the dashboards is open: it takes the whole screen, and the drags. */
+    var choosing = false
+        set(value) {
+            if (field == value) return
+            field = value
+            refresh()
+        }
 
     /** Whether anybody can see the panes. */
     val isVisible: Boolean get() = window?.surface != null
@@ -262,15 +274,17 @@ object Stage {
         val whole = FitRect(0, 0, screen.width, screen.height)
         val other = second
         val layout = layout
-        val alone = other == null || layout.isCorner || fromTheSeat
+        val alone = other == null || layout.isCorner || mapAbove
         // A dashboard or a map goes below the car's bars too, and keeps clear of them by itself.
         val reachesBelow = main == Mode.DASHBOARD || main == Mode.MAP || MirrorSettings.fillScreen
         val area = if (alone && reachesBelow) whole else freeArea.orElse(whole)
         val boxes = if (other == null) listOf(area)
-        else if (fromTheSeat) listOf(area, PaneLayout.belowWindscreen(area)) else {
+        else if (fromTheSeat) listOf(area, PaneLayout.belowWindscreen(area))
+        else if (mapAbove) PaneLayout.aboveInstruments(area, stableArea.orElse(area)).toList() else {
             layout.places(area, stableArea.orElse(area), other.pane.aspect(app)).toList()
         }
-        modes.zip(boxes).forEach { (mode, box) ->
+        modes.zip(boxes).forEach { (mode, itsBox) ->
+            val box = if (choosing && mode == Mode.DASHBOARD) whole else itsBox
             val view = views.getOrPut(mode) {
                 mode.pane.open(window.presentation.context).also(window.root::addView)
             }
@@ -279,9 +293,9 @@ object Stage {
             view.layoutParams =
                 FrameLayout.LayoutParams(box.width, box.height, Gravity.TOP or Gravity.LEFT)
                     .apply { setMargins(box.x, box.y, 0, 0) }
-            view.foreground = if (mode == other && layout.isCorner) frame() else null
+            view.foreground = if (mode == other && layout.isCorner && box != whole) frame() else null
         }
-        other?.let { views.getValue(it).bringToFront() }
+        (Mode.DASHBOARD.takeIf { choosing && it in modes } ?: other)?.let { views.getValue(it).bringToFront() }
     }
 
     private fun Rect?.orElse(other: FitRect) =
@@ -330,7 +344,7 @@ object Stage {
 
     private fun tap(x: Float, y: Float) {
         // The second may lie on top of the main one.
-        val mode = modes.asReversed().firstOrNull { places[it]?.contains(x, y) == true } ?: return
+        val mode = (if (choosing) listOf(Mode.DASHBOARD) else modes.asReversed()).firstOrNull { places[it]?.contains(x, y) == true } ?: return
         val place = places.getValue(mode)
         lastTouched = mode
         mode.pane.tap(x - place.x, y - place.y)
@@ -338,7 +352,8 @@ object Stage {
 
     /** The host does not say where the finger is: the pane touched last scrolls. */
     private fun scroll(distanceX: Float, distanceY: Float) {
-        modes.sortedByDescending { it == lastTouched }.firstOrNull { it.pane.scrolls }
+        // With the list of the dashboards open there is nothing else to see.
+        modes.sortedByDescending { if (choosing) it == Mode.DASHBOARD else it == lastTouched }.firstOrNull { it.pane.scrolls }
             ?.pane?.scroll(distanceX, distanceY)
     }
 

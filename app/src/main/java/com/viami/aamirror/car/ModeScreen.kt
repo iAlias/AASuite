@@ -53,7 +53,7 @@ abstract class ModeScreen(carContext: CarContext, private val mode: Mode) :
         val side = ActionStrip.Builder()
         // The host forwards drags on the surface only when the template
         // offers pan: the button has to be there, and a listener set.
-        val pans = mode.pane.scrolls || Stage.second?.pane?.scrolls == true
+        val pans = mode.pane.scrolls || Stage.second?.pane?.scrolls == true || mode == Mode.DASHBOARD || Stage.second == Mode.DASHBOARD
         if (pans) side.addAction(Action.PAN)
         sideButton()?.let(side::addAction)
         side.addAction(action(R.drawable.ic_split) {

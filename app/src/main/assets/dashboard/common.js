@@ -1,7 +1,8 @@
 'use strict';
 /*
- * What every dashboard shares: a photograph of a car's interior, made in 3D by
- * tools/cruscotti, live instruments where its dials and screens are, and the
+ * What every dashboard shares. By itself one is only its instruments, from
+ * monitor.js; those in STYLES can also be seen inside their car. That is a
+ * photograph of the interior, made in 3D by tools/cruscotti, live instruments where its dials and screens are, and the
  * steering wheel on top. Everything is drawn in the photograph's own units, a
  * thousandth of the interior's metre. Each one adds itself to STYLES with:
  *   name         shown in the gallery, and remembered by the app
@@ -200,14 +201,14 @@ function plot(id, box, colour) {
 
 /* ---- The hands: each one chases its reading, and rests once it got there. */
 
-const [, TASK, NAME] = /^#(prova|scegli)=(.*)/.exec(decodeURIComponent(location.hash)) || [];
+const [, TASK, NAME, CAR] = /^#(prova|scegli)=([^&]*)(&auto)?/.exec(decodeURIComponent(location.hash)) || [];
 /** One picture of the gallery: it never moves. */
 const STILL = TASK === 'prova';
 const SWEEP_MS = 1500;
 const CALM = STILL || matchMedia('(prefers-reduced-motion: reduce)').matches;
 let latest = {}, style = null, hands = {}, layoutKey, digitsAt = 0;
 let steer = 0, steerTo = 0, heading = null, headingAt = 0;
-let lastFrame = 0, running = false, sweepStart = 0;
+let started = false, lastFrame = 0, running = false, sweepStart = 0;
 
 function frame(now) {
   const dt = Math.min(now - lastFrame, 100);
@@ -232,7 +233,7 @@ function frame(now) {
     moving = true;
   }
   style.draw(hands);
-  $('wheel').style.transform = `rotate(${steer.toFixed(1)}deg)`;
+  if ($('wheel')) $('wheel').style.transform = `rotate(${steer.toFixed(1)}deg)`;
   running = moving;
   if (moving) requestAnimationFrame(frame);
 }
@@ -246,7 +247,7 @@ function move() {
 
 /** The wheel turns as much as the road bends: the tighter the bend for the speed, the more. */
 function turnWheel(r, now) {
-  if (STILL || CALM || !known(r.bearing)) return;
+  if (CALM || !$('wheel') || !known(r.bearing)) return;
   if (heading === null || r.kmh < 4 || !known(r.kmh)) {
     heading = r.bearing;
     headingAt = now;
@@ -292,13 +293,32 @@ const OUTSIDE = `<svg id="outside" viewBox="0 0 1600 300" preserveAspectRatio="n
   <path fill="#3c4650" d="M-40 196Q300 172 640 192T1640 184V300H-40z"/>
   <path fill="#4e545c" d="M700 192h44L1500 300H-60z"/><path fill="#e9e4d8" d="M720 194h4L744 300H700z"/></g></svg>`;
 
+function use(chosen) {
+  style = chosen;
+  hands = Object.fromEntries(Object.keys(style.hands).map(name => [name, hands[name] || 0]));
+  document.body.style.background = style.ground;
+}
+
+/** No car around them: the instruments fill the place, down to the pixel. */
+function onlyInstruments(chosen, left, width, height) {
+  use(MONITORS.build(chosen, left, width, height));
+  const sheet = $('sheet'), page = (body, kind) =>
+    `<svg class="${kind}" viewBox="0 0 ${innerWidth} ${innerHeight}">${body}</svg>`;
+  sheet.className = '';
+  sheet.style.cssText = 'width:100%;height:100%;left:0;top:0';
+  sheet.innerHTML = page(style.build(), 'still') + page(style.moving(), 'moves');
+}
+
 function layout() {
   const [left, width, height] = room();
-  const chosen = STYLES.find(s => s.name === latest.style) || STYLES.find(s => s.name === 'Crossover');
-  if (!chosen) return; // the app may call before every style is here
-  const key = [innerWidth, innerHeight, width, left, chosen.name, latest.over].join();
+  const named = list => list.find(s => s.name === latest.style);
+  const inside = latest.interior && named(STYLES);
+  const chosen = inside || named(MONITORS) || MONITORS[0];
+  const key = [innerWidth, innerHeight, width, height, left, chosen.name, !!inside, latest.over].join();
   if (key === layoutKey || width <= 0 || height <= 0) return;
   layoutKey = key;
+  digitsAt = 0;
+  if (!inside) return onlyInstruments(chosen, left, width, height);
   // In a tall or a small place only one thing can be big enough to read.
   const alone = width < height * 1.3 || width < 620;
   const [from, to] = alone ? chosen.one : chosen.both;
@@ -307,9 +327,8 @@ function layout() {
   // Over the map the picture starts from the windscreen, elsewhere it centres on what is to be read.
   const y = latest.over && !alone ? 0
     : clamp(height / 2 - chosen.middle[+alone] * scale, innerHeight - H * scale, 0);
-  style = chosen;
-  hands = Object.fromEntries(Object.keys(style.hands).map(name => [name, hands[name] || 0]));
-  document.body.style.background = latest.over ? 'none' : style.ground;
+  use(chosen);
+  if (latest.over) document.body.style.background = 'none';
   const sheet = $('sheet'), file = style.name.toLowerCase();
   sheet.className = file;
   sheet.style.cssText = `width:${W * scale}px;height:${H * scale}px;left:${x}px;top:${y}px`;
@@ -317,10 +336,10 @@ function layout() {
   sheet.innerHTML = `${latest.over ? '' : OUTSIDE}<img src="${file}-plancia.webp">
     ${layer(style.build(), 'still')}${layer(style.moving(), 'moves')}
     <img id="wheel" src="${file}-volante.webp" style="transform-origin:${cx / W * 100}% ${cy / H * 100}%">`;
-  digitsAt = 0;
 }
 
 function show(readings) {
+  if (!started) return; // the app may call before every script is here
   latest = readings;
   const now = performance.now();
   remember(readings, now);
@@ -348,63 +367,89 @@ const SAMPLE = {
 /** Opens them, or closes them without choosing. */
 function gallery() {
   const box = $('gallery');
-  if (box.firstChild) {
-    box.replaceChildren();
-    show(latest);
-    return;
-  }
+  const opening = !box.firstChild;
+  // The car makes room for them, and hands over the drags.
+  if (car.choosing) car.choosing(opening);
+  if (opening) return fillGallery();
+  box.replaceChildren();
+  show(latest);
+}
+
+function fillGallery(from = 0) {
+  const box = $('gallery');
   write('banner', '');
+  const phone = TASK === 'scegli', inside = !!latest.interior, chosen = latest.style || NAME;
   const [left, width, height] = room();
-  box.style.cssText = `left:${left}px;width:${width}px;height:${height}px`;
-  const gap = Math.max(8, width * .014), name = clamp(height * .05, 18, 30);
-  // As many columns as make the pictures biggest.
-  const { columns, scale } = [1, 2, 3, 6].map(columns => {
-    const rows = Math.ceil(STYLES.length / columns);
-    return { columns, scale: Math.min(
-      (width - gap * (columns + 1)) / columns / 800,
-      ((height - gap * (rows + 1)) / rows - name) / 480,
-    ) };
-  }).reduce((best, next) => next.scale > best.scale ? next : best);
-  const rows = Math.ceil(STYLES.length / columns);
-  const wide = 800 * scale, high = 480 * scale + name;
-  const x0 = (width - columns * wide - (columns - 1) * gap) / 2;
-  const y0 = (height - rows * high - (rows - 1) * gap) / 2;
-  STYLES.forEach((one, i) => {
-    const tile = document.createElement('button');
-    tile.className = one.name === (latest.style || NAME) ? 'chosen' : '';
-    tile.style.cssText = `left:${x0 + (i % columns) * (wide + gap)}px;width:${wide}px;height:${high}px;` +
-      `top:${y0 + Math.floor(i / columns) * (high + gap)}px;font-size:${name * .74}px`;
-    tile.innerHTML = `<iframe tabindex="-1" style="transform:scale(${scale})"
-      src="index.html#prova=${one.name}"></iframe><span>${one.name}</span>`;
-    tile.onclick = () => {
-      car.pick(one.name);
-      if (TASK === 'scegli') {
-        for (const other of box.children) other.classList.toggle('chosen', other === tile);
-      } else {
-        latest = { ...latest, style: one.name };
-        gallery();
+  const bar = clamp(width * .075, 44, 76), gap = Math.max(8, width * .014), name = clamp(width * .032, 20, 30);
+  // Two in a row on a phone, three on the car's wider screen: big enough to tell one from the other.
+  const columns = width > height * 1.2 && width > 600 ? 3 : 2;
+  const scale = (width - gap * (columns + 1)) / columns / 800, high = 400 * scale + name;
+  const shown = inside ? STYLES : MONITORS;
+  const rows = Math.ceil(shown.length / columns), all = rows * (high + gap) + gap;
+  box.style.cssText = `left:${left * +!phone}px;width:${width}px;height:${phone ? bar + all : height}px;font-size:${bar * .34}px`;
+  box.innerHTML = `<div id="bar" style="height:${bar}px"><button data-inside="">Solo cruscotto</button>
+      <button data-inside="1">Con sterzo e abitacolo</button><i></i>
+      ${phone ? '' : `<button data-go="-1" aria-label="Su">▲</button><button data-go="1" aria-label="Giù">▼</button>
+      <button data-close="1" aria-label="Chiudi">✕</button>`}</div>
+    <div id="list" style="top:${bar}px"><div style="height:${all}px"></div></div>`;
+  const list = $('list');
+  for (const button of $('bar').querySelectorAll('button')) {
+    const { inside: want, go } = button.dataset;
+    if (want !== undefined) button.classList.toggle('chosen', !!want === inside);
+    button.onclick = () => {
+      if (go) list.scrollBy({ top: go * (high + gap), behavior: CALM ? 'auto' : 'smooth' });
+      else if (want === undefined) gallery();
+      else {
+        latest = { ...latest, interior: !!want };
+        car.interior(!!want);
+        fillGallery();
       }
     };
-    box.append(tile);
+  }
+  shown.forEach((one, i) => {
+    const tile = document.createElement('button');
+    tile.className = one.name === chosen ? 'tile chosen' : 'tile';
+    tile.style.cssText = `left:${gap + (i % columns) * (800 * scale + gap)}px;width:${800 * scale}px;height:${high}px;` +
+      `top:${gap + Math.floor(i / columns) * (high + gap)}px;font-size:${name * .74}px`;
+    tile.innerHTML = `<iframe tabindex="-1" loading="lazy" style="transform:scale(${scale})"
+      src="index.html#prova=${one.name}${inside ? '&auto' : ''}"></iframe><span>${one.name}</span>`;
+    tile.onclick = () => {
+      car.pick(one.name);
+      latest = { ...latest, style: one.name };
+      if (!phone) return gallery();
+      for (const other of list.querySelectorAll('.tile')) other.classList.toggle('chosen', other === tile);
+    };
+    list.firstChild.append(tile);
   });
+  list.scrollTop = from;
+  if (phone) car.height(bar + all);
 }
 
 function start() {
+  started = true;
   if (TASK === 'scegli') {
-    gallery();
-    addEventListener('resize', () => { $('gallery').replaceChildren(); gallery(); });
+    latest = { interior: !!CAR, style: NAME };
+    fillGallery();
+    let width = innerWidth;
+    addEventListener('resize', () => {
+      // Its own height changing is only the app making room.
+      if (innerWidth === width) return;
+      width = innerWidth;
+      fillGallery();
+    });
     return;
   }
   addEventListener('resize', () => {
     if (!$('gallery').firstChild) return show(latest);
-    gallery();
-    gallery();
+    fillGallery($('list').scrollTop);
   });
   if (STILL) {
     for (let i = 0; i < 120; i++) past.push(6 + 3 * Math.sin(i / 5) + 3 * Math.sin(i / 1.7));
-    show({ ...SAMPLE, style: NAME });
+    show({ ...SAMPLE, style: NAME, interior: !!CAR });
     return;
   }
+  // After a crash the page starts over, with no list open.
+  if (window.car && car.choosing) car.choosing(false);
   // The needles salute once, as they do when the ignition goes on.
   if (!CALM) sweepStart = performance.now() + 250;
 }
