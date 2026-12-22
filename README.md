@@ -138,11 +138,11 @@ The apps you use most open from the car menu with one tap, as EZVIZ does.
 
 ### Dashboard
 
-Speed, fuel economy and trip cost on twelve dashboards, with no adapter: the
+Speed, fuel economy and trip cost on six dashboards, with no adapter: the
 button with the three panes shows them all together, and you tap the one you want.
 The same choice is on the phone, under **Configura il cruscotto**.
 
-![The screen to choose from, with the twelve dashboards](docs/screenshots/dashboards.png)
+![The screen to choose from, with the six dashboards](docs/screenshots/dashboards.png)
 
 | Elettrica | Toro | Rossa |
 |---|---|---|
@@ -150,25 +150,18 @@ The same choice is on the phone, under **Configura il cruscotto**.
 
 | Dashboard | What it looks like |
 |---|---|
-| **Analog** | |
-| Spider | A Sixties roadster: chrome dials on red metal, counters on drums |
-| Giorno | Two hands on a light face, for sunny days |
-| **Mixed** | |
-| Rossa | An Italian supercar: a big yellow dial between two displays, and a knob telling how you are driving |
-| Toro | All edges: speed lights a band of blades, and the figures sit in hexagons with Y-shaped lights |
-| Quadranti | Three dials with hands and figures in the middle: economy, speed and cost |
-| Cockpit | Two angular scales filling up around the figures |
-| Rally | A racing dial for speed, and two displays with cost, distance and the last 10 minutes of fuel use |
-| **Digital** | |
-| Elettrica | An electric car's screen: the car in its lane, the consumption graph and the trip card |
-| GT | A racing display: the bar lights up with the fuel you are burning, and every figure is there |
-| Cartello | An Italian road sign: white in town, blue outside, green on the motorway |
-| Tassametro | A taximeter: the cost comes first, and climbs as you go |
-| Notte | Almost everything off: just the speed and a few figures |
+| Crossover | A Japanese crossover: two digital dials in a curved screen, the trip's screen and the consumption graph. This is the default one |
+| Elettrica | Nothing behind the wheel, one large screen in the middle: the car in its lane, consumption and the trip |
+| Rossa | An Italian supercar: a big yellow dial between two displays, a carbon wheel with paddles |
+| Spider | A Sixties roadster: chrome dials, counters on drums, a wooden wheel |
+| Toro | All edges: speed lights a band of blades, and the figures sit around a hexagon |
+| Berlina | A German saloon: one wide pane of glass with the dials and the trip's screen |
 
-Here is Quadranti, the default one, on Android Auto:
+They are interiors drawn in 3D, with no brands on them. Hands and figures are
+live, and the wheel turns with the bends. With the map, the dashboard is in front
+of you and the road shows through the windscreen:
 
-![The Quadranti dashboard on Android Auto](docs/screenshots/dashboard-car.png)
+![The map seen from the driver's seat of the Crossover](docs/screenshots/dashboard-car.png)
 
 | Reading | Where it comes from |
 |---|---|
@@ -219,8 +212,7 @@ always stays, and touching it brings the others back.
 - Taps reach the app under your finger
 - Pages and the mirrored phone stay beside Android Auto's bar and buttons, not
   below them; with *fill screen* they use the whole display instead
-- Short of room, the dashboard switches by itself to a small version with speed,
-  economy and cost
+- Short of room, the dashboard frames just its main instrument by itself
 - This works inside AA Suite: next to Maps, Android Auto only shows the media
   card, see below
 
@@ -233,11 +225,11 @@ embedded in another app. There are two ways to have a map and the dashboard
 together.
 
 **Inside AA Suite**, with a map from OpenStreetMap: the map button on the
-dashboard opens the map with the dashboard next to it. No keys, accounts or terms
+dashboard opens the map with the dashboard in front of it. No keys, accounts or terms
 to accept: the location permission is enough.
 
-- Three layouts from the split-screen button: **dashboard below the map**,
-  **dashboard on the right** (large and small) or a **full map** with the dashboard
+- Three layouts from the split-screen button: **from the driver's seat**, with the
+  map through the windscreen and the dashboard in front, **dashboard on the right** (large and small) or a **full map** with the dashboard
   in a corner
 - The destination is searched from the car (when parked, like any keyboard),
   picked from the last five, or shared from the phone: from Google Maps,
@@ -367,7 +359,11 @@ when the car takes the screen back they go on without one.
 | `navigation/` | The navigator: the map in the car, destinations, turns for Android Auto |
 | `vehicle/` | The car's and the trip's data: Android Auto, GPS, barometer, weather; the dashboard in the media card |
 
-The dashboards are SVG pages in `app/src/main/assets/dashboard/`, one file per style.
+The dashboards are in `app/src/main/assets/dashboard/`, one file per style: two
+pictures of the interior (dash and wheel) with SVG instruments in between. The
+pictures are made with [Blender](https://www.blender.org) from `tools/cruscotti/`:
+`blender -b -P abitacoli.py -- rossa <folder>`, then
+`python componi.py <folder> app/src/main/assets/dashboard`.
 
 ### Three things worth knowing
 

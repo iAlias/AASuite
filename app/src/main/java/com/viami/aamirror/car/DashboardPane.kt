@@ -107,6 +107,7 @@ object DashboardPane : Pane by DashboardDisplay {
             .put("sky", weather?.sky)
             .put("ice", weather?.ice)
             .put("notice", notice(state, weather?.ice == true)?.let(app::getString))
+            .put("over", Stage.fromTheSeat)
             .put("inset", JSONArray(Stage.margins(Mode.DASHBOARD)))
     }
 

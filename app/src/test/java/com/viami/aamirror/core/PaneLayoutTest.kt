@@ -6,6 +6,13 @@ import org.junit.Test
 
 class PaneLayoutTest {
 
+    @Test
+    fun `the dashboard under the windscreen touches the foot of the screen and leaves the road free`() {
+        assertEquals(FitRect(0, 398, 1500, 502), PaneLayout.belowWindscreen(FitRect(0, 0, 1500, 900)))
+        // On a wide screen it stops before covering the map.
+        assertEquals(FitRect(0, 303, 1280, 417), PaneLayout.belowWindscreen(FitRect(0, 0, 1280, 720)))
+    }
+
     private val screen = FitRect(0, 0, 800, 480)
 
     @Test

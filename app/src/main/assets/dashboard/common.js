@@ -1,17 +1,20 @@
 'use strict';
 /*
- * What every dashboard shares. Each one adds itself to STYLES with:
+ * What every dashboard shares: a photograph of a car's interior, made in 3D by
+ * tools/cruscotti, live instruments where its dials and screens are, and the
+ * steering wheel on top. Everything is drawn in the photograph's own units, a
+ * thousandth of the interior's metre. Each one adds itself to STYLES with:
  *   name         shown in the gallery, and remembered by the app
- *   ground       the colour around it
- *   tone         { font, ink, dim, hot, face }, for the small version
- *   build(w)     the HTML of a sheet w units wide and H high
+ *   both, one    [from, to] across: what has to be seen, with the driver's
+ *                instruments and the screen in the middle, or with one of them
+ *   middle       [with both, with one]: the height to centre on
+ *   wheel        [x, y] it turns around
+ *   build()      the SVG of what stays, moving() of what moves
  *   figures(r)   writes the readings, twice a second
  *   hands        what moves smoothly: name -> { max, read(r) }
  *   draw(hands)  puts the moving parts where they are now
- *   weather(w)   [x, y, size, kind] of the line with the weather; without it
- *                the weather is one of the facts
  */
-const H = 480;
+const W = 1600, H = 750;
 /** Percent of fuel under which a car turns its light on. */
 const RESERVE = 12;
 const STYLES = [];
@@ -27,12 +30,21 @@ const hours = minutes =>
 const compass = degrees =>
   ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(degrees / 45) % 8];
 
-const layer = (w, body, id = '') => `<svg id="${id}" viewBox="0 0 ${w} ${H}">${body}</svg>`;
-const text = (id, x, y, size, kind = '', body = '') =>
-  `<text id="${id}" class="${kind}" x="${x}" y="${y}" font-size="${size}">${body}</text>`;
-const write = (id, value) => { if ($(id).textContent !== value) $(id).textContent = value; };
-const PUMP = 'M19.77 7.23l.01-.01-3.72-3.72L15 4.56l2.11 2.11c-.94.36-1.61 1.26-1.61 2.33a2.5 2.5 0 0 0 2.5 2.5c.36 0 .69-.08 1-.21v7.21c0 .55-.45 1-1 1s-1-.45-1-1V14c0-1.1-.9-2-2-2h-1V5c0-1.1-.9-2-2-2H6c-1.1 0-2 .9-2 2v16h10v-7.5h1.5v5a2.5 2.5 0 0 0 5 0V9c0-.69-.28-1.32-.73-1.77zM12 10H6V5h6v5z';
-
+const layer = (body, kind) => `<svg class="${kind}" viewBox="0 0 ${W} ${H}">${body}</svg>`;
+/** [room] is the width it may take: longer ones are squeezed. */
+const text = (id, x, y, size, kind = '', body = '', room = 0) =>
+  `<text id="${id}" class="${kind}" x="${x}" y="${y}" font-size="${size}" data-room="${room}">${body}</text>`;
+const write = (id, value) => {
+  const it = $(id);
+  if (it.textContent === value) return;
+  it.textContent = value;
+  const room = +it.dataset.room;
+  if (!room) return;
+  it.removeAttribute('textLength');
+  if (it.getComputedTextLength() <= room) return;
+  it.setAttribute('textLength', room);
+  it.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+};
 /* ---- What the readings mean */
 
 /** The economy of this moment, or the average while standing, when there is none. */
@@ -64,7 +76,7 @@ const weather = r => known(r.celsius) && [`${number(Math.round(r.celsius) || 0)}
 const facts = r => [
   known(r.fuel) && [`${number(r.fuel)}%`, 'carburante'],
   known(r.rangeKm) && [`${number(r.rangeKm)} km`, 'autonomia'],
-  !style.weather && weather(r),
+  weather(r),
   [hours(r.tripMinutes || 0), 'ore in marcia'],
   known(r.averageKmh) && [`${number(r.averageKmh)} km/h`, 'velocità media'],
   known(r.altitude) && [`${number(r.altitude)} m`, 'quota'],
@@ -139,58 +151,52 @@ function roll(id, value, places) {
   }
 }
 
-/* ---- Figures made of seven segments */
+/* ---- The screen in the middle of the car */
 
-const { display, set, fixed } = (() => {
-  /** Which of the seven segments each figure lights: the top, then clockwise, the middle last. */
-  const LIT = {
-    0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc',
-    7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '-': 'g', ' ': '',
-  };
-  const W = 56, T = 100, B = 11; // a figure's width and height, a segment's thickness
-  const STEP = W + 16;
-  const half = B / 2;
-  const across = y => `M${half + 1} ${y}l${half} ${-half}h${W - 2 * B - 2}l${half} ${half}` +
-    `l${-half} ${half}h${-(W - 2 * B - 2)}z`;
-  const down = (x, y) => `M${x} ${y + 1}l${half} ${half}v${T / 2 - 1.5 * B - 2}l${-half} ${half}` +
-    `l${-half} ${-half}v${-(T / 2 - 1.5 * B - 2)}z`;
-  const SEGMENTS = {
-    a: across(half), g: across(T / 2), d: across(T - half),
-    f: down(half, half), b: down(W - half, half),
-    e: down(half, T / 2), c: down(W - half, T / 2),
-  };
-
+/**
+ * The trip: the weather and the direction above, four figures, and with [graph]
+ * the consumption of the last ten minutes below. [look] is { ink, dim, hot, line }.
+ */
+function trip(x, y, w, h, look, graph = false) {
+  const pad = w * .055, top = h * .15, foot = graph ? h * .30 : h * .04;
+  const cell = (h - top - foot) / 2, size = cell * .50;
+  const chart = { x: x + pad, y: y + h - foot + h * .02, w: w - 2 * pad, h: foot - h * .07 };
   return {
-    /** [places] figures ending at [right], with a mark before the last [decimals]. */
-    display(id, right, y, height, places, decimals = 0, mark = ',') {
-      let out = '';
-      for (let i = 0; i < places; i++) {
-        const before = decimals && i < places - decimals;
-        const x = -(places - i) * STEP - (before ? 18 : 0) + 16;
-        out += `<g transform="translate(${x} 0)">${Object.entries(SEGMENTS)
-          .map(([s, d]) => `<path id="${id}-${i}${s}" d="${d}"/>`).join('')}</g>`;
-      }
-      if (decimals) {
-        const x = -decimals * STEP - 4;
-        out += mark === ':'
-          ? `<path class="on" d="M${x} 28h10v10h-10zM${x} 62h10v10h-10z"/>`
-          : `<path class="on" d="M${x} ${T - 10}h10v10l-6 11h-5l3 -11h-2z"/>`;
-      }
-      return `<g id="${id}" transform="translate(${right} ${y}) skewX(-6) scale(${height / T})">${out}</g>`;
+    build: () => `${text('trip-sky', x + pad, y + h * .115, h * .078, 'left dim', '', w * .6)}
+      ${text('trip-way', x + w - pad, y + h * .115, h * .078, 'right dim')}
+      <path stroke="${look.line}" stroke-width="1" d="M${x + pad} ${y + top}h${w - 2 * pad}M${x + w / 2} ${y + top + cell * .16}v${cell * 2 - cell * .3}"/>
+      ${[0, 1, 2, 3].map(i => {
+        const cx = x + pad + (i % 2) * (w / 2 - pad * .1), cy = y + top + Math.floor(i / 2) * cell;
+        return text(`trip-${i}`, cx, cy + cell * .56, size, 'digits left', '', w / 2 - pad * 1.5) +
+          text(`trip-${i}-label`, cx, cy + cell * .84, cell * .22, 'dim left', '', w / 2 - pad * 1.5);
+      }).join('')}
+      ${graph ? '<path id="trip-area" opacity=".25"/><path id="trip-line" fill="none" stroke-width="2" stroke-linejoin="round"/>' : ''}`,
+    figures(r) {
+      const km = cost(r), way = known(r.bearing) ? compass(r.bearing) : '';
+      write('trip-sky', (weather(r) || ['Questo viaggio']).join(', '));
+      write('trip-way', known(r.altitude) ? `${way} ${number(r.altitude)} m`.trim() : way);
+      [[`${number(r.tripEuro || 0, 2)} €`, 'spesi'], [number(km.value, 1), km.now ? 'cent/km adesso' : 'cent al km'],
+        [`${number(r.tripKm || 0, 1)} km`, 'percorsi'], [hours(r.tripMinutes || 0), 'in marcia']].forEach(([value, label], i) => {
+        write(`trip-${i}`, value);
+        write(`trip-${i}-label`, label);
+      });
+      if (graph) plot('trip', chart, look.hot);
     },
-
-    set(id, digits, places) {
-      // Too big to fit shows all nines, as meters do, rather than a wrong figure.
-      const shown = digits.length > places ? '9'.repeat(places) : digits.padStart(places, ' ');
-      for (let i = 0; i < places; i++) {
-        for (const s of 'abcdefg') $(`${id}-${i}${s}`).classList.toggle('on', LIT[shown[i]].includes(s));
-      }
-    },
-
-    fixed: (v, decimals) =>
-      String(Math.round((v || 0) * 10 ** decimals)).padStart(decimals + 1, '0'),
   };
-})();
+}
+
+/** The consumption of the last ten minutes, in the box { x, y, w, h }. Returns its average. */
+function plot(id, box, colour) {
+  const mean = past.reduce((sum, v) => sum + v, 0) / (past.length || 1);
+  const high = Math.max(8, ...past) * 1.05, foot = box.y + box.h, step = box.w / 119;
+  const first = box.x + box.w - (past.length - 1) * step;
+  const line = past.map((v, i) => `${(first + i * step).toFixed(1)} ${(foot - box.h * v / high).toFixed(1)}`).join('L');
+  $(`${id}-line`).setAttribute('d', past.length > 1 ? `M${line}` : '');
+  $(`${id}-line`).setAttribute('stroke', colour);
+  $(`${id}-area`).setAttribute('d', past.length > 1 ? `M${line}L${box.x + box.w} ${foot}L${first} ${foot}z` : '');
+  $(`${id}-area`).setAttribute('fill', colour);
+  return mean;
+}
 
 /* ---- The hands: each one chases its reading, and rests once it got there. */
 
@@ -200,6 +206,7 @@ const STILL = TASK === 'prova';
 const SWEEP_MS = 1500;
 const CALM = STILL || matchMedia('(prefers-reduced-motion: reduce)').matches;
 let latest = {}, style = null, hands = {}, layoutKey, digitsAt = 0;
+let steer = 0, steerTo = 0, heading = null, headingAt = 0;
 let lastFrame = 0, running = false, sweepStart = 0;
 
 function frame(now) {
@@ -220,7 +227,12 @@ function frame(now) {
       moving = true;
     }
   }
-  if (style.draw) style.draw(hands);
+  if (Math.abs(steerTo - steer) > .2) {
+    steer += (steerTo - steer) * (1 - Math.exp(-dt / 350));
+    moving = true;
+  }
+  style.draw(hands);
+  $('wheel').style.transform = `rotate(${steer.toFixed(1)}deg)`;
   running = moving;
   if (moving) requestAnimationFrame(frame);
 }
@@ -230,6 +242,24 @@ function move() {
   running = true;
   lastFrame = performance.now();
   requestAnimationFrame(frame);
+}
+
+/** The wheel turns as much as the road bends: the tighter the bend for the speed, the more. */
+function turnWheel(r, now) {
+  if (STILL || CALM || !known(r.bearing)) return;
+  if (heading === null || r.kmh < 4 || !known(r.kmh)) {
+    heading = r.bearing;
+    headingAt = now;
+    steerTo = 0;
+    return;
+  }
+  // The direction comes about once a second: in between there is nothing to learn.
+  if (now - headingAt < 950) return;
+  const turned = (r.bearing - heading + 540) % 360 - 180;
+  const metres = r.kmh / 3.6 * (now - headingAt) / 1000;
+  steerTo = Math.abs(turned) < 1.5 ? 0 : clamp(turned / metres * 14, -100, 100);
+  heading = r.bearing;
+  headingAt = now;
 }
 
 /* ---- Consumption over the last ten minutes, for who draws it */
@@ -253,24 +283,40 @@ function room() {
   return [innerWidth * left, innerWidth * (1 - left - right), innerHeight * (1 - bottom)];
 }
 
+/** What shows through the windscreen without a map behind it: a road at dusk, out of focus. */
+const OUTSIDE = `<svg id="outside" viewBox="0 0 1600 300" preserveAspectRatio="none"><defs>
+  <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#27405f"/><stop offset=".5" stop-color="#8b98ab"/><stop offset=".8" stop-color="#f0c79a"/></linearGradient>
+  <filter id="far" x="-10%" width="120%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+  <path fill="url(#dusk)" d="M0 0H1600V300H0z"/><g filter="url(#far)">
+  <path fill="#5d6a80" d="M-40 178Q160 120 330 160T700 150T1050 165T1400 128T1640 170V300H-40z"/>
+  <path fill="#3c4650" d="M-40 196Q300 172 640 192T1640 184V300H-40z"/>
+  <path fill="#4e545c" d="M700 192h44L1500 300H-60z"/><path fill="#e9e4d8" d="M720 194h4L744 300H700z"/></g></svg>`;
+
 function layout() {
   const [left, width, height] = room();
-  const chosen = STYLES.find(s => s.name === latest.style) || STYLES.find(s => s.name === 'Quadranti');
+  const chosen = STYLES.find(s => s.name === latest.style) || STYLES.find(s => s.name === 'Crossover');
   if (!chosen) return; // the app may call before every style is here
-  // Next to another app there is no room for everything.
-  const small = !STILL && (width < height * 1.25 || height < 260);
-  const key = [width, height, left, chosen.name].join();
+  const key = [innerWidth, innerHeight, width, left, chosen.name, latest.over].join();
   if (key === layoutKey || width <= 0 || height <= 0) return;
   layoutKey = key;
-  style = small ? compatto(chosen) : chosen;
-  hands = Object.fromEntries(Object.keys(style.hands || {}).map(name => [name, hands[name] || 0]));
-  document.body.style.background = style.ground;
-  const sheet = $('sheet');
-  sheet.className = style.name.toLowerCase();
-  sheet.style.cssText = `left:${left}px;width:${width}px;height:${height}px`;
-  const w = Math.max(Math.round(H * width / height), 790);
-  sheet.innerHTML = style.build(w, width, height) +
-    (style.weather ? layer(w, text('weather', ...style.weather(w))) : '');
+  // In a tall or a small place only one thing can be big enough to read.
+  const alone = width < height * 1.3 || width < 620;
+  const [from, to] = alone ? chosen.one : chosen.both;
+  const scale = Math.max(width / (to - from), innerHeight / H, innerWidth / W);
+  const x = clamp(left + width / 2 - (from + to) / 2 * scale, innerWidth - W * scale, 0);
+  // Over the map the picture starts from the windscreen, elsewhere it centres on what is to be read.
+  const y = latest.over && !alone ? 0
+    : clamp(height / 2 - chosen.middle[+alone] * scale, innerHeight - H * scale, 0);
+  style = chosen;
+  hands = Object.fromEntries(Object.keys(style.hands).map(name => [name, hands[name] || 0]));
+  document.body.style.background = latest.over ? 'none' : style.ground;
+  const sheet = $('sheet'), file = style.name.toLowerCase();
+  sheet.className = file;
+  sheet.style.cssText = `width:${W * scale}px;height:${H * scale}px;left:${x}px;top:${y}px`;
+  const [cx, cy] = style.wheel;
+  sheet.innerHTML = `${latest.over ? '' : OUTSIDE}<img src="${file}-plancia.webp">
+    ${layer(style.build(), 'still')}${layer(style.moving(), 'moves')}
+    <img id="wheel" src="${file}-volante.webp" style="transform-origin:${cx / W * 100}% ${cy / H * 100}%">`;
   digitsAt = 0;
 }
 
@@ -278,6 +324,7 @@ function show(readings) {
   latest = readings;
   const now = performance.now();
   remember(readings, now);
+  turnWheel(readings, now);
   if ($('gallery').firstChild) return;
   layout();
   if (!style) return;
@@ -287,7 +334,6 @@ function show(readings) {
   if (digitsAt && now - digitsAt < 480) return;
   digitsAt = now;
   style.figures(readings);
-  if (style.weather) write('weather', (weather(readings) || []).join(', '));
 }
 
 /* ---- All the dashboards at once, to choose one */
@@ -312,15 +358,15 @@ function gallery() {
   box.style.cssText = `left:${left}px;width:${width}px;height:${height}px`;
   const gap = Math.max(8, width * .014), name = clamp(height * .05, 18, 30);
   // As many columns as make the pictures biggest.
-  const { columns, scale } = [1, 2, 3, 4, 6].map(columns => {
+  const { columns, scale } = [1, 2, 3, 6].map(columns => {
     const rows = Math.ceil(STYLES.length / columns);
     return { columns, scale: Math.min(
       (width - gap * (columns + 1)) / columns / 800,
-      ((height - gap * (rows + 1)) / rows - name) / H,
+      ((height - gap * (rows + 1)) / rows - name) / 480,
     ) };
   }).reduce((best, next) => next.scale > best.scale ? next : best);
   const rows = Math.ceil(STYLES.length / columns);
-  const wide = 800 * scale, high = H * scale + name;
+  const wide = 800 * scale, high = 480 * scale + name;
   const x0 = (width - columns * wide - (columns - 1) * gap) / 2;
   const y0 = (height - rows * high - (rows - 1) * gap) / 2;
   STYLES.forEach((one, i) => {

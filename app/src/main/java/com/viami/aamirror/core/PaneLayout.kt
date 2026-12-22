@@ -43,6 +43,17 @@ enum class PaneLayout(val key: String) {
         private const val MARGIN = 8
         private const val CORNER_WIDTH = 0.4f
         private const val CORNER_HEIGHT = 0.7f
+        private const val DASH_HEIGHT = 0.335f
+        private const val DASH_SHARE = 0.58f
+
+        /**
+         * Where a dashboard goes to look at [area] over it, as from the
+         * driver's seat: high enough for its instruments, and no higher.
+         */
+        fun belowWindscreen(area: FitRect): FitRect {
+            val height = minOf(area.width * DASH_HEIGHT, area.height * DASH_SHARE).toInt()
+            return area.copy(y = area.y + area.height - height, height = height)
+        }
 
         fun fromKey(key: String?, default: PaneLayout = HALVES): PaneLayout =
             entries.firstOrNull { it.key == key } ?: default

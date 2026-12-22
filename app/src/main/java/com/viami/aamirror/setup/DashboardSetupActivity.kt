@@ -131,8 +131,8 @@ class DashboardSetupActivity : ComponentActivity() {
         addJavascriptInterface(StylePicker(applicationContext), "car")
         loadUrl("file:///android_asset/dashboard/index.html#scegli=${Uri.encode(style)}")
         val metrics = resources.displayMetrics
-        // Two columns of six on a phone, with room for the names.
-        val height = minOf(metrics.widthPixels, metrics.heightPixels) * 2.1f
+        // Two columns of three on a phone, with room for the names.
+        val height = minOf(metrics.widthPixels, metrics.heightPixels) * 1.1f
         layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, height.toInt())
     }
 

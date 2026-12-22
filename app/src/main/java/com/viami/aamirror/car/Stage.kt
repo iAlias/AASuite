@@ -109,6 +109,10 @@ object Stage {
             else MirrorSettings.paneLayout = value
         }
 
+    /** The map is the road and the dashboard, on top of it, the car one drives. */
+    val fromTheSeat: Boolean
+        get() = main == Mode.MAP && second == Mode.DASHBOARD && layout == PaneLayout.STACKED
+
     /** Whether anybody can see the panes. */
     val isVisible: Boolean get() = window?.surface != null
 
@@ -207,11 +211,13 @@ object Stage {
         val place = places[mode]
         val free = stableArea
         if (place == null || free == null || free.isEmpty) return listOf(0f, 0f, 0f)
+        // The dashboard hides the foot of the map it stands on.
+        val foot = if (mode == Mode.MAP && fromTheSeat) places[Mode.DASHBOARD]?.y else null
         return listOf(
             (free.left - place.x).toFloat() / place.width,
             (place.x + place.width - free.right).toFloat() / place.width,
-            (place.y + place.height - free.bottom).toFloat() / place.height,
-        ).map { it.coerceIn(0f, 0.5f) }
+            (place.y + place.height - minOf(free.bottom, foot ?: free.bottom)).toFloat() / place.height,
+        ).map { it.coerceIn(0f, 0.6f) }
     }
 
     /**
@@ -256,11 +262,12 @@ object Stage {
         val whole = FitRect(0, 0, screen.width, screen.height)
         val other = second
         val layout = layout
-        val alone = other == null || layout.isCorner
+        val alone = other == null || layout.isCorner || fromTheSeat
         // A dashboard or a map goes below the car's bars too, and keeps clear of them by itself.
         val reachesBelow = main == Mode.DASHBOARD || main == Mode.MAP || MirrorSettings.fillScreen
         val area = if (alone && reachesBelow) whole else freeArea.orElse(whole)
-        val boxes = if (other == null) listOf(area) else {
+        val boxes = if (other == null) listOf(area)
+        else if (fromTheSeat) listOf(area, PaneLayout.belowWindscreen(area)) else {
             layout.places(area, stableArea.orElse(area), other.pane.aspect(app)).toList()
         }
         modes.zip(boxes).forEach { (mode, box) ->

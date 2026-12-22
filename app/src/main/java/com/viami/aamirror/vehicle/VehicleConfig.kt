@@ -12,7 +12,7 @@ data class VehicleConfig(
     val euroPerLitre: Float = 1.75f,
     val kmPerLitre: Float? = null,
     val tankLitres: Float = 50f,
-    val style: String = "Quadranti",
+    val style: String = "Crossover",
     val weather: Boolean = true,
 ) {
     fun save(context: Context) {

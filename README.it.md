@@ -144,11 +144,11 @@ Le app che usi di più si aprono dal menu dell'auto con un tocco, come EZVIZ.
 
 ### Cruscotto
 
-Velocità, consumo e spesa del viaggio in dodici cruscotti, senza adattatori: il
+Velocità, consumo e spesa del viaggio in sei cruscotti, senza adattatori: il
 pulsante con i tre riquadri li mostra tutti insieme, e si tocca quello che si
 vuole. La stessa scelta c'è sul telefono, in **Configura il cruscotto**.
 
-![La schermata di scelta con i dodici cruscotti](docs/screenshots/dashboards.png)
+![La schermata di scelta con i sei cruscotti](docs/screenshots/dashboards.png)
 
 | Elettrica | Toro | Rossa |
 |---|---|---|
@@ -156,25 +156,18 @@ vuole. La stessa scelta c'è sul telefono, in **Configura il cruscotto**.
 
 | Cruscotto | Com'è |
 |---|---|
-| **Analogici** | |
-| Spider | Roadster anni Sessanta: strumenti cromati su lamiera rossa, contatori a rulli |
-| Giorno | Due lancette su fondo chiaro, per quando c'è il sole |
-| **Misti** | |
-| Rossa | Supercar italiana: grande strumento giallo tra due display, e un manettino che dice come stai guidando |
-| Toro | Tutto spigoli: la velocità accende una fascia di lame, i dati stanno in esagoni con le luci a Y |
-| Quadranti | Tre strumenti a lancetta con le cifre al centro: consumo, velocità e spesa |
-| Cockpit | Due scale ad angoli che si riempiono attorno alle cifre |
-| Rally | Un contagiri da corsa per la velocità e due display con spesa, strada e consumo degli ultimi 10 minuti |
-| **Digitali** | |
-| Elettrica | Lo schermo di un'auto elettrica: l'auto nella sua corsia, il grafico dei consumi e la scheda del viaggio |
-| GT | Display da corsa: la barra si accende con il carburante che stai usando, e ci sono tutti i numeri |
-| Cartello | Un cartello stradale: bianco in città, blu fuori, verde in autostrada |
-| Tassametro | La spesa in primo piano, che sale mentre vai |
-| Notte | Quasi tutto spento: solo la velocità e poche cifre |
+| Crossover | La plancia di un crossover giapponese: due strumenti digitali in uno schermo curvo, lo schermo del viaggio e il grafico dei consumi. È quello predefinito |
+| Elettrica | Niente strumenti dietro il volante, solo un grande schermo al centro: l'auto nella sua corsia, i consumi e il viaggio |
+| Rossa | Supercar italiana: grande strumento giallo tra due display, volante in carbonio con le palette |
+| Spider | Roadster anni Sessanta: strumenti cromati, contatori a rulli, volante in legno |
+| Toro | Tutto spigoli: la velocità accende una fascia di lame, i dati stanno attorno a un esagono |
+| Berlina | Berlina tedesca: un solo vetro largo con gli strumenti e lo schermo del viaggio |
 
-Ecco Quadranti, quello predefinito, su Android Auto:
+Sono abitacoli disegnati in 3D, senza marchi. Le lancette e le cifre sono vive e
+il volante gira con le curve. Con la mappa, il cruscotto sta davanti e la strada
+si vede oltre il parabrezza:
 
-![Il cruscotto Quadranti su Android Auto](docs/screenshots/dashboard-car.png)
+![La mappa vista dal posto di guida del Crossover](docs/screenshots/dashboard-car.png)
 
 | Dato | Da dove arriva |
 |---|---|
@@ -225,8 +218,7 @@ resta sempre, e toccandolo tornano gli altri.
 - I tocchi arrivano all'app che sta sotto il dito
 - Le pagine e il mirroring restano accanto alla barra e ai pulsanti di Android
   Auto, non sotto; con *riempi schermo* usano invece tutto il display
-- In poco spazio il cruscotto passa da solo a una versione ridotta, con velocità,
-  consumo e spesa
+- In poco spazio il cruscotto inquadra da solo lo strumento principale
 - Vale dentro AA Suite: accanto a Maps Android Auto mostra solo la scheda
   multimediale, vedi sotto
 
@@ -238,11 +230,11 @@ Android Auto tiene sullo schermo un solo navigatore alla volta, e Maps non si pu
 incorporare in un'altra app. Per avere mappa e cruscotto insieme ci sono due vie.
 
 **Dentro AA Suite**, con una mappa di OpenStreetMap: il pulsante della mappa nel
-cruscotto apre la mappa con il cruscotto accanto. Non servono chiavi, account né
+cruscotto apre la mappa con il cruscotto davanti. Non servono chiavi, account né
 condizioni da accettare: basta il permesso della posizione.
 
-- Tre disposizioni dal pulsante dello schermo diviso: **cruscotto sotto la
-  mappa**, **cruscotto a destra** (grande e piccola) oppure **mappa intera** con il
+- Tre disposizioni dal pulsante dello schermo diviso: **dal posto di guida**, con
+  la mappa oltre il parabrezza e il cruscotto davanti, **cruscotto a destra** (grande e piccola) oppure **mappa intera** con il
   cruscotto in un riquadro
 - La destinazione si cerca dall'auto (a veicolo fermo, come per ogni tastiera),
   si sceglie tra le ultime cinque, oppure si condivide dal telefono: da Google
@@ -373,7 +365,11 @@ si riprende lo schermo vanno avanti senza.
 | `navigation/` | Il navigatore: mappa sull'auto, destinazioni, svolte per Android Auto |
 | `vehicle/` | Dati dell'auto e del viaggio: Android Auto, GPS, barometro, meteo; il cruscotto nella scheda multimediale |
 
-I cruscotti sono pagine SVG in `app/src/main/assets/dashboard/`, un file per stile.
+I cruscotti sono in `app/src/main/assets/dashboard/`, un file per stile: due
+immagini dell'abitacolo (plancia e volante) con gli strumenti SVG in mezzo. Le
+immagini si rifanno con [Blender](https://www.blender.org) da `tools/cruscotti/`:
+`blender -b -P abitacoli.py -- rossa <cartella>`, poi
+`python componi.py <cartella> app/src/main/assets/dashboard`.
 
 ### Tre cose che vale la pena sapere
 

@@ -6,3 +6,4 @@ local.properties
 .kotlin/
 captures/
 keystore/
+__pycache__/

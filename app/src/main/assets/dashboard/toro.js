@@ -1,91 +1,51 @@
 'use strict';
-/*
- * All edges: the speed lights a band of blades that grows as it climbs, and
- * every figure sits in a hexagon. The gaps between them glow in the shape of a Y.
- */
+/* A supercar all edges: the speed lights a fan of blades over a six-sided display. */
 {
-  const GREEN = '#9be800', INK = '#f2f6ea', DIM = '#8d9683';
-  const BLADES = 44, TOP = 220, MIDDLE = 300;
-  const colour = i => i < 18 ? GREEN : i < 26 ? '#ffd500' : i < 34 ? '#ff8a00' : '#ff2a1a';
-  const hexagon = (x, y, r) => `M${[0, 60, 120, 180, 240, 300].map(a =>
-    `${(x + r * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(y + r * Math.sin(a * Math.PI / 180)).toFixed(1)}`).join('L')}z`;
-  let cells;
+  const LIME = '#a6f000', INK = '#f4f8ec', DIM = '#98a18c';
+  const BLADES = 44, MAX = 220;
+  const middle = trip(1090, 157, 286, 165, { ink: INK, dim: DIM, hot: LIME, line: '#34421a' });
+  const colour = i => i > 36 ? '#ff3b1f' : i > 28 ? '#ffb400' : LIME;
+  const blade = i => {
+    // Along the upper edge of the display, bent like it.
+    const t = i / (BLADES - 1) * 2 - 1, x = 720 + t * 172, y = 168 + Math.max(0, Math.abs(t) - .78) * 120;
+    return `M${x.toFixed(1)} ${y.toFixed(1)}l5 0l-3.5 ${17 - 5 * Math.abs(t)}l-5 0z`;
+  };
+  const cell = (id, x, y) => text(id, x, y, 25, 'digits', '', 92) + text(`${id}-label`, x, y + 14, 12, 'dim', '', 92);
 
   STYLES.push({
     name: 'Toro',
-    ground: '#0a0c07 url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'42\' height=\'24.25\'%3E' +
-      '%3Cpath fill=\'none\' stroke=\'%23171c10\' stroke-width=\'1.5\' d=\'M0 12.12h7l7-12.12h14l7 12.12h7M7 12.12l7 12.13h14l7-12.13\'/%3E%3C/svg%3E")',
-    tone: { font: 'Saira', ink: INK, dim: DIM, hot: GREEN, face: '#151a0d' },
-    hands: { speed: { max: TOP, read: r => r.kmh } },
+    ground: '#0b0c0b',
+    both: [450, 1386], one: [505, 935], middle: [235, 235],
+    wheel: [720, 432],
+    hands: { speed: { max: MAX, read: r => r.kmh } },
 
-    weather: w => [20, 36, 22, 'left dim'],
-
-    build(w) {
-      /** The lower edge of the band, and the upper one, [t] of the way along. */
-      const low = t => [20 + (w - 70) * t, 158 - 100 * Math.sin(Math.PI * t)];
-      const high = t => { const [x, y] = low(t), tall = 12 + 46 * t; return [x + tall * .45, y - tall]; };
-      let band = '';
-      for (let i = 0; i < BLADES; i++) {
-        const [from, to] = [i / BLADES, (i + .74) / BLADES];
-        band += `<path id="blade-${i}" fill="${colour(i)}" opacity=".14"
-          d="M${[low(from), low(to), high(to), high(from)].map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}z"/>`;
-      }
-      for (let v = 0; v <= TOP; v += 20) {
-        const [x, y] = low(v / TOP);
-        band += `<text class="${v % 40 ? 'dim' : ''}" font-size="21" x="${x}" y="${y + 24}">${v}</text>`;
-      }
-      const places = [[-180, -104, 70], [-180, 104, 70], [-302, 0, 80], [180, -104, 70], [180, 104, 70], [302, 0, 80]];
-      if (w > 1060) places.push([-440, 86, 76], [440, 86, 76], [-440, -80, 76], [440, -80, 76]);
-      cells = places.length;
-      const boxes = places.map(([dx, dy, r], i) => {
-        const x = w / 2 + dx, y = MIDDLE + dy;
-        return `<path class="box" d="${hexagon(x, y, r)}"/>` +
-          text(`bull-${i}`, x, y + 9, r * .62) + text(`bull-${i}-label`, x, y + 33, 18, 'dim');
-      }).join('');
-      const why = side => {
-        const x = v => w / 2 + side * v;
-        return `M${x(170)} ${MIDDLE}H${x(203)}M${x(258)} ${MIDDLE - 90}L${x(203)} ${MIDDLE}L${x(258)} ${MIDDLE + 90}`;
-      };
-      return `<style>.toro { color: ${INK}; } .toro text { font-family: Saira, sans-serif; font-style: italic; }
-          .toro .dim { fill: ${DIM}; } .toro .low { fill: #ffb020; } .toro .money { fill: ${GREEN}; }
-          .toro .box { fill: #12160c; stroke: #3b4530; stroke-width: 2; }</style>` +
-        layer(w, `<defs><radialGradient id="pit"><stop stop-color="#1d2512"/><stop offset="1" stop-color="#0d1008"/></radialGradient></defs>
-          ${band}${boxes}
-          <path fill="none" stroke="${GREEN}" stroke-opacity=".25" stroke-width="13" stroke-linejoin="round" d="${why(-1)}${why(1)}"/>
-          <path fill="none" stroke="${GREEN}" stroke-width="4" stroke-linejoin="round" d="${why(-1)}${why(1)}"/>
-          <path d="${hexagon(w / 2, MIDDLE, 160)}" fill="url(#pit)" stroke="${GREEN}" stroke-width="5"/>
-          <path d="${hexagon(w / 2, MIDDLE, 149)}" fill="none" stroke="#3b4530" stroke-width="2"/>
-          ${text('bull-speed', w / 2 - 4, MIDDLE + 38, 142)}${text('', w / 2, MIDDLE + 76, 26, 'dim', 'km/h')}
-          ${text('bull-fuel', w / 2, MIDDLE + 110, 22)}`);
-    },
+    build: () => `<style>.toro { color: ${INK}; } .toro text { font-style: italic; } .toro .dim { fill: ${DIM}; }
+        .toro .low { fill: #ffb020; } .toro .hot { fill: ${LIME}; }</style>
+      <defs><linearGradient id="deep" x2="0" y2="1"><stop stop-color="#131a08"/><stop offset="1" stop-color="#030402"/></linearGradient></defs>
+      <path fill="url(#deep)" d="M555 160H885L919 211V271L885 304H555L521 271V211z"/>
+      <path fill="#24301a" d="${Array.from({ length: BLADES }, (_, i) => blade(i)).join('')}"/>
+      <path fill="#0a0e05" stroke="${LIME}" stroke-width="1.6" d="M682 194H758L784 244L758 296H682L656 244z"/>
+      ${text('bull-speed', 717, 257, 56, 'digits', '', 92)}${text('', 719, 279, 13, 'dim', 'km/h')}
+      <path fill="none" stroke="${LIME}" stroke-width="1.4" d="M652 244H642L628 224M642 244L628 264M788 244H798L812 224M798 244L812 264"/>
+      ${cell('bull-0', 584, 220)}${cell('bull-1', 584, 270)}${cell('bull-2', 856, 220)}${cell('bull-3', 856, 270)}
+      ${middle.build()}`,
+    moving: () => Array.from({ length: BLADES }, (_, i) => `<path id="blade-${i}" fill="${colour(i)}" d="${blade(i)}"/>`).join(''),
 
     figures(r) {
-      const eco = economy(r), km = cost(r), list = facts(r);
-      const fuel = known(r.fuel) || known(r.rangeKm);
+      const now = economy(r);
       write('bull-speed', number(r.kmh));
-      write('bull-fuel', known(r.rangeKm) ? `${number(r.rangeKm)} km` : known(r.fuel) ? `${number(r.fuel)}%` : '');
-      $('bull-fuel').classList.toggle('low', reserve(r));
-      const rest = list.filter(([, label]) => label !== 'ore in marcia' && !(fuel && label === 'autonomia'));
-      [
-        [eco.shown, eco.now ? 'km/l adesso' : 'km/l'],
-        [number(km.value, 1), 'cent/km'],
-        [number(r.average, 1), 'km/l medi'],
-        [number(r.tripEuro || 0, 2), 'euro'],
-        [number(r.tripKm || 0, 1), 'km'],
-        [hours(r.tripMinutes || 0), 'in marcia'],
-        // Narrower than these words: only the figure and a short name.
-        ...rest.map(([value, label]) => [value.replace(' km/h', ''), label.replace('velocità ', 'km/h ')]),
-      ].slice(0, cells).forEach(([value, label], i) => {
+      const tank = known(r.rangeKm) ? [`${number(r.rangeKm)} km`, 'autonomia']
+        : known(r.fuel) ? [`${number(r.fuel)}%`, 'carburante'] : [`${number(r.maxKmh || 0)}`, 'km/h massimi'];
+      [[now.shown, now.now ? 'km/l adesso' : 'km/l'], [number(r.average, 1), 'km/l in media'],
+        [`${number(r.tripEuro || 0, 2)} €`, 'spesi'], tank].forEach(([value, label], i) => {
         write(`bull-${i}`, value);
         write(`bull-${i}-label`, label);
-        $(`bull-${i}`).classList.toggle('money', i === 3);
       });
+      $('bull-3').classList.toggle('low', reserve(r));
+      middle.figures(r);
     },
-
     draw({ speed }) {
-      for (let i = 0; i < BLADES; i++) {
-        $(`blade-${i}`).setAttribute('opacity', (.14 + .86 * clamp(speed / TOP * BLADES - i, 0, 1)).toFixed(2));
-      }
+      for (let i = 0; i < BLADES; i++) $(`blade-${i}`).setAttribute('opacity', speed > (i + .3) / BLADES * MAX ? 1 : 0);
     },
   });
 }

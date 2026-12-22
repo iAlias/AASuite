@@ -8,7 +8,7 @@
   The dashboards. DashboardPane calls show(readings) five times a second; a
   reading nobody can give is simply missing. gallery() shows them all, to
   choose one. common.js holds what they share, every other script is one of
-  them, in the order of the gallery: round dials, dials with figures, figures.
+  them, in the order of the gallery.
 
   On the phone #scegli=Name opens the gallery and stays there; #prova=Name is
   one picture of it.
@@ -16,14 +16,16 @@
 <style>
   @font-face { font-family: Barlow; font-weight: 500; src: url(barlow-500.woff2); }
   @font-face { font-family: Barlow; font-weight: 600; src: url(barlow-600.woff2); }
-  @font-face { font-family: Overpass; src: url(overpass-700.woff2); }
-  @font-face { font-family: Saira; src: url(saira-600.woff2); }
-  @font-face { font-family: Michroma; src: url(michroma-400.woff2); }
-  @font-face { font-family: Jost; src: url(jost-500.woff2); }
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  @font-face { font-family: Saira; font-weight: 400 700; src: url(saira-600.woff2); }
+  @font-face { font-family: Michroma; font-weight: 400 700; src: url(michroma-400.woff2); }
+  @font-face { font-family: Jost; font-weight: 400 700; src: url(jost-500.woff2); }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
   #sheet, #gallery { position: absolute; top: 0; overflow: hidden; }
+  #sheet { transform-origin: 0 0; }
   /* Layers of their own, so that what moves does not repaint the rest. */
-  #sheet > svg, canvas { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
+  #sheet > * { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  #sheet > .moves, #sheet > #wheel { will-change: transform; }
+  #sheet > #outside { height: 12%; }
   text {
     font-family: Barlow, sans-serif; font-weight: 500; fill: currentColor;
     text-anchor: middle; font-variant-numeric: tabular-nums;
@@ -56,18 +58,11 @@
 <div id="banner"></div>
 <div id="gallery"></div>
 <script src="common.js"></script>
-<script src="compatto.js"></script>
-<script src="spider.js"></script>
-<script src="giorno.js"></script>
-<script src="rossa.js"></script>
-<script src="toro.js"></script>
-<script src="quadranti.js"></script>
-<script src="cockpit.js"></script>
-<script src="rally.js"></script>
 <script src="elettrica.js"></script>
-<script src="gt.js"></script>
-<script src="cartello.js"></script>
-<script src="tassametro.js"></script>
-<script src="notte.js"></script>
+<script src="rossa.js"></script>
+<script src="spider.js"></script>
+<script src="crossover.js"></script>
+<script src="toro.js"></script>
+<script src="berlina.js"></script>
 <script>start();</script>
 </html>

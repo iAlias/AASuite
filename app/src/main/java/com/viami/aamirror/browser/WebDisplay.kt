@@ -2,6 +2,7 @@ package com.viami.aamirror.browser
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Color
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -59,6 +60,7 @@ val DashboardDisplay: WebDisplay = WebDisplay(
     homeUrl = "file:///android_asset/dashboard/index.html",
     playsMedia = false,
     scrolls = false,
+    seeThrough = true,
     bridge = ::StylePicker,
 )
 
@@ -83,6 +85,7 @@ class WebDisplay(
     private val scrollWithKeys: Boolean = false,
     private val playsMedia: Boolean = true,
     override val scrolls: Boolean = true,
+    private val seeThrough: Boolean = false,
     private val bridge: ((Context) -> Any)? = null,
 ) : Pane {
 
@@ -127,6 +130,8 @@ class WebDisplay(
     private fun openPage(box: FrameLayout) {
         val web = WebView(box.context).apply {
             WebSetup.configure(this)
+            // What is behind shows wherever the page paints nothing.
+            if (seeThrough) setBackgroundColor(Color.TRANSPARENT)
             webViewClient = PageClient()
             webChromeClient = PlayerClient(box)
             if (logicalWidth != null) {

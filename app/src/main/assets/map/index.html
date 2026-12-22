@@ -17,13 +17,18 @@
     background: #ffd23c; color: #111; text-align: center; font: 600 clamp(16px, 4.6vh, 32px)/1.3 sans-serif;
   }
   #notice:empty { display: none; }
-  /* Never folded away: showing it is what the data costs. */
+  /* The sky, over the far names that would hang in it. */
+  #sky { position: absolute; z-index: 1; left: 0; right: 0; top: 0; pointer-events: none;
+    background: linear-gradient(#6fa8e0, #dcebf7 82%, #dcebf700); }
+  #sky.night { background: linear-gradient(#070d1a, #2b3c60 82%, #2b3c6000); }
+  /* Never folded away: showing it is what the data costs. In the middle, clear of a dashboard in either corner. */
   #credit {
-    position: absolute; z-index: 1; right: 0; bottom: 0; padding: 1px 6px;
+    position: absolute; z-index: 1; left: 40%; width: 20%; bottom: 0; box-sizing: border-box; padding: 1px 6px; text-align: center;
     background: #fffa; color: #222; font: 11px sans-serif;
   }
 </style>
 <div id="map"></div>
+<div id="sky" hidden></div>
 <div id="notice"></div>
 <div id="credit">© OpenStreetMap · OpenMapTiles · OpenFreeMap · FOSSGIS</div>
 <script src="maplibre-gl.js"></script>
@@ -33,10 +38,11 @@ const STYLES = 'https://tiles.openfreemap.org/styles/';
 const ITALY = [12.5, 42.5];
 const EMPTY = { type: 'FeatureCollection', features: [] };
 const notice = document.getElementById('notice');
+const sky = document.getElementById('sky');
 const credit = document.getElementById('credit');
 
 let map = null, car = null, trouble = '';
-let last = {}, padding = {}, following = true, placed = false;
+let last = {}, padding = {}, seated = false, following = true, placed = false;
 let routeId = 0, route = EMPTY;
 let missing = [], broken = false, retry = 0, arrivedMs = 0;
 
@@ -44,7 +50,7 @@ function start(dark) {
   try {
     map = new maplibregl.Map({
       container: 'map', style: styleFor(dark), center: ITALY, zoom: 5,
-      attributionControl: false, pixelRatio: 1, fadeDuration: 0, maxPitch: 60,
+      attributionControl: false, pixelRatio: 1, fadeDuration: 0, maxPitch: 80,
     });
   } catch (e) {
     trouble = 'Questo telefono non riesce a disegnare la mappa: aggiorna Android System WebView';
@@ -89,8 +95,10 @@ const styleFor = dark => STYLES + (dark ? 'fiord' : 'liberty');
 
 /** Made for driving: no buildings standing in front of the road, no shops, names in Italian. */
 function tidy() {
+  // By day white roads need a darker ground than the style's own.
+  if (!last.dark && map.getLayer('background')) map.setPaintProperty('background', 'background-color', '#d9dfd0');
   for (const layer of map.getStyle().layers) {
-    if (layer.type === 'fill-extrusion' || layer['source-layer'] === 'poi') map.removeLayer(layer.id);
+    if (layer.type === 'fill-extrusion' || layer.id === 'landuse_residential' || layer['source-layer'] === 'poi') map.removeLayer(layer.id);
     else if (layer.type === 'symbol' && JSON.stringify(layer.layout['text-field'] || '').includes('name')) {
       map.setLayoutProperty(layer.id, 'text-field', ['coalesce', ['get', 'name:it'], ['get', 'name']]);
     }
@@ -126,7 +134,8 @@ function follow(ms) {
     bearing: last.bearing == null ? map.getBearing() : last.bearing,
     // Further ahead the faster it goes.
     zoom: kmh > 100 ? 14.5 : kmh > 60 ? 15.7 : 17,
-    pitch: 50, padding, duration: placed ? ms : 0, easing: t => t,
+    // Behind a dashboard the map is the road seen from the seat.
+    pitch: seated ? 77 : 50, padding, duration: placed ? ms : 0, easing: t => t,
   });
   placed = true;
 }
@@ -141,12 +150,20 @@ function show(state) {
     map.setStyle(styleFor(state.dark), { diff: false });
   }
   const [left, right, bottom] = state.inset;
+  // From the driver's seat the car is the one around the driver: no arrow.
+  seated = bottom > 0.4;
+  if (car) car.getElement().style.display = seated ? 'none' : '';
   padding = {
     left: left * innerWidth, right: right * innerWidth,
     // The car low on the screen: what matters is ahead.
-    top: innerHeight * 0.35, bottom: bottom * innerHeight,
+    top: innerHeight * (1 - bottom) * (seated ? 0.75 : 0.35), bottom: bottom * innerHeight,
   };
-  credit.style.right = padding.right + 'px';
+  sky.hidden = !seated;
+  sky.className = state.dark ? 'night' : '';
+  // Down to where the ground ends, for this pitch and this place of the car.
+  sky.style.height = ((1 - bottom) * 0.875 - 0.12) * 100 + '%';
+  notice.style.top = (1 - bottom) * 40 + '%';
+  credit.style.left = seated ? '80%' : '40%';
   credit.style.bottom = padding.bottom + 'px';
   notice.textContent = trouble || offline() || state.notice || '';
   if (map && state.longitude != null &&
