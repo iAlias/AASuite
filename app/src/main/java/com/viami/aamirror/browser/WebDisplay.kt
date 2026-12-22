@@ -62,6 +62,12 @@ val DashboardDisplay: WebDisplay = WebDisplay(
     bridge = ::StylePicker,
 )
 
+/** The map, drawn by a page that ships with the app too. */
+val MapDisplay: WebDisplay = WebDisplay(
+    homeUrl = "file:///android_asset/map/index.html",
+    playsMedia = false,
+)
+
 /** A text field the user has just chosen on the page. */
 data class TextField(val value: String, val secret: Boolean)
 
@@ -246,9 +252,9 @@ class WebDisplay(
         mainHandler.post { webView?.let { load(it, url) } }
     }
 
-    /** Runs [js] in the page, if it is open. */
-    fun run(js: String) {
-        mainHandler.post { webView?.evaluateJavascript(js, null) }
+    /** Runs [js] in the page, if it is open; [reply] gets what it comes to. */
+    fun run(js: String, reply: ((String) -> Unit)? = null) {
+        mainHandler.post { webView?.evaluateJavascript(js, reply) }
     }
 
     /** Fills in the text field the last tap chose. */

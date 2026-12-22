@@ -30,8 +30,6 @@ import com.viami.aamirror.input.BrightnessSaver
 import com.viami.aamirror.input.MirrorAccessibilityService
 import com.viami.aamirror.input.RotationLock
 import com.viami.aamirror.mirror.MirrorService
-import com.google.android.libraries.navigation.NavigationApi
-import com.viami.aamirror.navigation.Navigation
 import kotlinx.coroutines.launch
 
 class SetupActivity : ComponentActivity() {
@@ -88,7 +86,6 @@ class SetupActivity : ComponentActivity() {
         findViewById<Button>(R.id.btn_dashboard).setOnClickListener {
             startActivity(Intent(this, DashboardSetupActivity::class.java))
         }
-        findViewById<Button>(R.id.btn_nav_terms).setOnClickListener { askNavTerms() }
         findViewById<CheckBox>(R.id.check_media_card).apply {
             isChecked = MediaCard.isOn(context)
             setOnCheckedChangeListener { _, on -> MediaCard.set(context, on) }
@@ -115,51 +112,11 @@ class SetupActivity : ComponentActivity() {
 
     private fun handle(intent: Intent) {
         if (intent.getBooleanExtra(EXTRA_REQUEST_CAPTURE, false)) requestCapture()
-        // The car asked again: open Google's window on the next onResume.
-        if (intent.getBooleanExtra(EXTRA_NAV_TERMS, false)) termsShown = false
-    }
-
-    private var termsShown = false
-
-    private fun askNavTerms() {
-        if (!Navigation.available(this) || NavigationApi.areTermsAccepted(application)) return
-        // Google's window comes up only after a check that can take a while: say so.
-        Toast.makeText(this, R.string.nav_terms_wait, Toast.LENGTH_LONG).show()
-        NavigationApi.showTermsAndConditionsDialog(
-            this, getString(R.string.app_name), getString(R.string.nav_terms_title),
-        ) { accepted ->
-            // The map in the car is waiting for this: it should not need reopening.
-            if (accepted) Navigation.retry(application)
-            showNavTerms()
-        }
     }
 
     override fun onResume() {
         super.onResume()
         render(MirrorGateway.state.value)
-        showNavTerms()
-        // Opening the app is enough: Google's window comes up by itself, once per visit.
-        if (!termsShown && findViewById<Button>(R.id.btn_nav_terms).visibility == View.VISIBLE) {
-            termsShown = true
-            window.decorView.post { askNavTerms() }
-        }
-    }
-
-    /** Google's map in the car needs its terms accepted here, once. */
-    private fun showNavTerms() {
-        val available = Navigation.available(this)
-        val accepted = available && NavigationApi.areTermsAccepted(application)
-        findViewById<Button>(R.id.btn_nav_terms).visibility =
-            if (available && !accepted) View.VISIBLE else View.GONE
-        // Accepted some other way (an earlier visit): start the navigator the car waits for.
-        if (accepted) Navigation.retry(application)
-        findViewById<TextView>(R.id.txt_nav).text = when {
-            !available -> getString(R.string.nav_status_missing)
-            !accepted -> getString(R.string.nav_status_terms)
-            else -> Navigation.waitingFor.value
-                ?.let { getString(R.string.nav_status_waiting, getString(it)) }
-                ?: getString(R.string.nav_status_ready)
-        }
         findViewById<TextView>(R.id.txt_version).text =
             getString(R.string.app_version, packageManager.getPackageInfo(packageName, 0).versionName)
     }
@@ -224,6 +181,5 @@ class SetupActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_REQUEST_CAPTURE = "request_capture"
-        const val EXTRA_NAV_TERMS = "nav_terms"
     }
 }

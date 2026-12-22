@@ -9,7 +9,7 @@ import com.viami.aamirror.navigation.Turns
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
-/** Google's navigator: where to go, and the next turn above the map. */
+/** The navigator: where to go, and the next turn above the map. */
 class MapScreen(carContext: CarContext) : ModeScreen(carContext, Mode.MAP) {
 
     private var paired = false

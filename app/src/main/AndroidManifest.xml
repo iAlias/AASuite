@@ -20,10 +20,6 @@
     <uses-permission android:name="com.google.android.gms.permission.CAR_MILEAGE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <!-- Google's navigator asks for it; the map is only used with the app on the car screen. -->
-    <uses-permission
-        android:name="android.permission.ACCESS_BACKGROUND_LOCATION"
-        tools:node="remove" />
     <uses-feature
         android:name="android.hardware.location.gps"
         android:required="false" />
@@ -33,6 +29,10 @@
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <!-- The voice of the navigator. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
     </queries>
 
@@ -48,9 +48,6 @@
         <meta-data
             android:name="androidx.car.app.minCarApiLevel"
             android:value="1" />
-        <meta-data
-            android:name="com.google.android.geo.API_KEY"
-            android:value="${MAPS_API_KEY}" />
         <meta-data
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
@@ -88,11 +85,6 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_media_info" />
         </receiver>
-
-        <!-- Google's navigator sends the next turn here. -->
-        <service
-            android:name=".navigation.TurnsService"
-            android:exported="false" />
 
         <service
             android:name=".mirror.MirrorService"

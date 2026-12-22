@@ -26,10 +26,6 @@ object StartRequests {
         ask(context, SetupActivity.EXTRA_REQUEST_CAPTURE, R.string.start_request_text)
     }
 
-    /** The car can't show Google's terms: open them on the phone instead. */
-    fun requestNavTerms(context: Context) =
-        ask(context, SetupActivity.EXTRA_NAV_TERMS, R.string.nav_terms_request_text)
-
     private fun ask(context: Context, extra: String, text: Int) {
         val activityIntent = Intent(context, SetupActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

@@ -209,6 +209,8 @@ Ecco Quadranti, quello predefinito, su Android Auto:
 
 Due modalità qualsiasi possono stare sullo schermo insieme: YouTube e cruscotto,
 mirroring e browser, e così via. Il pulsante dello schermo diviso c'è in ognuna.
+Android Auto nasconde i pulsanti dopo qualche secondo: quello con i tre puntini
+resta sempre, e toccandolo tornano gli altri.
 
 - Si sceglie la seconda app, poi la disposizione: **sopra e sotto**, **metà e
   metà**, **grande e piccola**, oppure un **riquadro** nell'angolo destro o sinistro
@@ -235,8 +237,9 @@ mirroring e browser, e così via. Il pulsante dello schermo diviso c'è in ognun
 Android Auto tiene sullo schermo un solo navigatore alla volta, e Maps non si può
 incorporare in un'altra app. Per avere mappa e cruscotto insieme ci sono due vie.
 
-**Dentro AA Suite**, con il navigatore di Google (Navigation SDK): il pulsante
-della mappa nel cruscotto apre la mappa con il cruscotto accanto.
+**Dentro AA Suite**, con una mappa di OpenStreetMap: il pulsante della mappa nel
+cruscotto apre la mappa con il cruscotto accanto. Non servono chiavi, account né
+condizioni da accettare: basta il permesso della posizione.
 
 - Tre disposizioni dal pulsante dello schermo diviso: **cruscotto sotto la
   mappa**, **cruscotto a destra** (grande e piccola) oppure **mappa intera** con il
@@ -245,11 +248,14 @@ della mappa nel cruscotto apre la mappa con il cruscotto accanto.
   si sceglie tra le ultime cinque, oppure si condivide dal telefono: da Google
   Maps, **Condividi → AA Suite**, o anche solo un indirizzo scritto
 - Sopra la mappa la prossima svolta e l'arrivo, disegnati da Android Auto come
-  per ogni navigatore; la voce è quella del navigatore di Google
-- Le condizioni d'uso di Google si accettano una volta sul telefono, dal pulsante
-  *Attiva la mappa in auto*
-- Serve una chiave Google Maps Platform nella build, vedi
-  [Compilazione](#compilazione): senza, il pulsante della mappa non c'è
+  per ogni navigatore; la voce è quella del telefono
+- Se cambi strada il percorso si ricalcola da solo
+- Trascinando la mappa ci si guarda intorno, un tocco torna sull'auto
+- Mappa: [OpenFreeMap](https://openfreemap.org) e
+  [MapLibre](https://maplibre.org); percorsi: il server
+  [FOSSGIS](https://routing.openstreetmap.de/about.html); dati ©
+  [OpenStreetMap](https://www.openstreetmap.org/copyright), dove
+  [si correggono gli errori](https://www.openstreetmap.org/fixthemap)
 
 **Accanto a Maps di Android Auto**: nella parte multimediale di AA Suite c'è la
 voce **Cruscotto**. Avviata, la scheda accanto alla mappa mostra velocità, spesa
@@ -282,8 +288,8 @@ si era.
 **Dal telefono collegato all'auto**: in qualsiasi app, **Condividi → AA Suite**. Se
 l'auto non è ancora collegata, il link aspetta e si apre appena lo è.
 
-Un posto condiviso da Google Maps, o un indirizzo, va al navigatore di AA Suite,
-se la build ha la chiave della mappa (vedi [Mappa e cruscotto](#mappa-e-cruscotto)).
+Un posto condiviso da Google Maps, o un indirizzo, va al navigatore di AA Suite
+(vedi [Mappa e cruscotto](#mappa-e-cruscotto)).
 
 I video di YouTube si aprono nella modalità YouTube, tutto il resto nel browser.
 Se non hai fatto l'accesso, YouTube prima chiede chi guarda: tocca *Guarda come
@@ -364,7 +370,7 @@ si riprende lo schermo vanno avanti senza.
 | `input/` | Accessibilità (tocco, swipe, indietro, home), tasti media, blocco rotazione, risparmio luminosità |
 | `share/` | Condivisione dal telefono, server HTTP per quello del passeggero e parsing del testo ricevuto |
 | `setup/` | Activity di configurazione sul telefono, accesso ai siti, preferiti, app del telefono, preferenze |
-| `navigation/` | Il navigatore di Google: mappa sull'auto, destinazioni, svolte per Android Auto |
+| `navigation/` | Il navigatore: mappa sull'auto, destinazioni, svolte per Android Auto |
 | `vehicle/` | Dati dell'auto e del viaggio: Android Auto, GPS, barometro, meteo; il cruscotto nella scheda multimediale |
 
 I cruscotti sono pagine SVG in `app/src/main/assets/dashboard/`, un file per stile.
@@ -413,14 +419,6 @@ che dentro una `Presentation` non accade mai.
 La firma di release legge `keystore/keystore.properties` e il relativo keystore,
 entrambi fuori dal controllo di versione; senza di essi la configurazione di
 firma viene semplicemente saltata e le build di debug funzionano comunque.
-
-La mappa usa una chiave Google Maps Platform con l'API **Navigation SDK**,
-limitata all'app (nome del pacchetto e SHA-1) e con un tetto giornaliero di
-richieste. Va nello stesso file, mai nel repository:
-
-```properties
-mapsApiKey=LA_TUA_CHIAVE
-```
 
 ## Configurazione del telefono
 
@@ -486,8 +484,8 @@ node app/src/test/js/web-media.test.js         # i comandi multimediali delle pa
   — la causa non è ancora isolata
 - **Cruscotto, consumo:** è una stima. Conta le salite, non vento, carico né
   climatizzatore, e vale quanto il consumo medio scritto sul telefono
-- **Mappa, costi:** il navigatore usa la chiave di chi compila l'app. Google
-  conta ogni destinazione: le prime 1000 al mese sono gratuite, poi si pagano
+- **Mappa:** niente traffico in tempo reale né autovelox. Mappa e percorsi
+  arrivano da servizi gratuiti e senza garanzie, e senza rete non si caricano
 - **Cruscotto accanto a Maps:** la scheda è una sola, quindi la musica e il
   cruscotto non ci stanno insieme. Senza AA Suite aperta in auto almeno una
   volta, velocità e dati dell'auto possono non arrivare

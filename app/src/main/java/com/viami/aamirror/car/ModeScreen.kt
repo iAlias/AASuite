@@ -59,6 +59,9 @@ abstract class ModeScreen(carContext: CarContext, private val mode: Mode) :
         side.addAction(action(R.drawable.ic_split) {
             screenManager.push(SplitScreen(carContext, this))
         })
+        // The host hides the buttons after ten seconds without a touch. This one
+        // stays, and touching it is what brings the others back.
+        side.addAction(action(R.drawable.ic_more, Action.FLAG_IS_PERSISTENT) { invalidate() })
         return NavigationTemplate.Builder()
             .setActionStrip(strip.build())
             .setMapActionStrip(side.build())
@@ -77,8 +80,9 @@ abstract class ModeScreen(carContext: CarContext, private val mode: Mode) :
         )
     }
 
-    protected fun action(icon: Int, onClick: () -> Unit): Action =
+    protected fun action(icon: Int, flags: Int = 0, onClick: () -> Unit): Action =
         Action.Builder()
+            .setFlags(flags)
             .setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext, icon)).build())
             .setOnClickListener(onClick)
             .build()

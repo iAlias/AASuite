@@ -10,7 +10,6 @@ import androidx.car.app.model.ItemList
 import androidx.car.app.model.Template
 import androidx.core.graphics.drawable.IconCompat
 import com.viami.aamirror.R
-import com.viami.aamirror.navigation.Navigation
 import com.viami.aamirror.core.PaneLayout
 import com.viami.aamirror.setup.PhoneApps
 import com.viami.aamirror.setup.SettingsStore
@@ -37,8 +36,7 @@ class SplitScreen(carContext: CarContext, private val from: ModeScreen) : Screen
     private fun companions(): List<GridItem> =
         Mode.entries.filter {
             Stage.main?.goesWith(it) == true &&
-                (it != Mode.APP || PhoneApps.chosen(carContext).isNotEmpty()) &&
-                (it != Mode.MAP || Navigation.available(carContext))
+                (it != Mode.APP || PhoneApps.chosen(carContext).isNotEmpty())
         }.map { mode ->
             val pair = {
                 Stage.pair(mode)

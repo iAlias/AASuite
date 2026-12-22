@@ -131,6 +131,13 @@ object VehicleMonitor {
     /** The dashboard also shows altitude and direction, which only GPS knows. */
     var dashboardOpen = false
 
+    /** The map needs the position even when the car tells its speed. */
+    var mapOpen = false
+
+    /** Where the car is, for the map and the navigator. */
+    private val mutableFix = MutableStateFlow<Location?>(null)
+    val fix: StateFlow<Location?> = mutableFix
+
     /** What the running sources were started with. */
     private var running: List<Any>? = null
     private var context: Context? = null
@@ -143,7 +150,11 @@ object VehicleMonitor {
     private val odometer = OdometerCheck()
 
     private var gpsOn = false
-    private var lastFix: Location? = null
+    private var lastFix: Location?
+        get() = mutableFix.value
+        set(value) {
+            mutableFix.value = value
+        }
 
     /** When the car's own GPS last told the speed. */
     private var carFixMs = 0L
@@ -337,7 +348,7 @@ object VehicleMonitor {
 
     /** Once a second: one more step of the trip. */
     private fun tick(context: Context) {
-        watchGps((dashboardOpen || state.value.carKmh == null) && !carTellsPosition(), context)
+        watchGps((dashboardOpen || mapOpen || state.value.carKmh == null) && !carTellsPosition(), context)
         val fresh = lastFix?.let { it.ageMs() < GPS_FRESH_MS } == true
         // Kept until the session ends: once let go, it may not be given again.
         if (gpsOn && !fresh) MirrorCarAppService.holdLocation()

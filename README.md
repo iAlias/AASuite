@@ -203,6 +203,8 @@ Here is Quadranti, the default one, on Android Auto:
 
 Any two modes can share the screen: YouTube and the dashboard, screen mirroring
 and the browser, and so on. Every mode has the split-screen button.
+Android Auto hides the buttons after a few seconds: the one with three dots
+always stays, and touching it brings the others back.
 
 - Pick the second app, then the layout: **stacked**, **halves**, **large and
   small**, or a **picture in the corner**, right or left
@@ -230,8 +232,9 @@ Android Auto keeps one navigation app on screen at a time, and Maps cannot be
 embedded in another app. There are two ways to have a map and the dashboard
 together.
 
-**Inside AA Suite**, with Google's navigator (Navigation SDK): the map button on
-the dashboard opens the map with the dashboard next to it.
+**Inside AA Suite**, with a map from OpenStreetMap: the map button on the
+dashboard opens the map with the dashboard next to it. No keys, accounts or terms
+to accept: the location permission is enough.
 
 - Three layouts from the split-screen button: **dashboard below the map**,
   **dashboard on the right** (large and small) or a **full map** with the dashboard
@@ -240,11 +243,14 @@ the dashboard opens the map with the dashboard next to it.
   picked from the last five, or shared from the phone: from Google Maps,
   **Share → AA Suite**, or just a written address
 - Above the map, the next turn and the arrival, drawn by Android Auto as for any
-  navigation app; the voice is Google's navigator's
-- Google's terms of use are accepted once on the phone, with the *Turn on the map
-  in the car* button
-- The build needs a Google Maps Platform key, see [Building](#building): without
-  one there is no map button
+  navigation app; the voice is the phone's own, in Italian
+- Take another road and the route is worked out again
+- Drag the map to look around, tap it to go back to the car
+- Map: [OpenFreeMap](https://openfreemap.org) and
+  [MapLibre](https://maplibre.org); routes: the
+  [FOSSGIS](https://routing.openstreetmap.de/about.html) server; data ©
+  [OpenStreetMap](https://www.openstreetmap.org/copyright), where
+  [mistakes can be fixed](https://www.openstreetmap.org/fixthemap)
 
 **Next to Android Auto's Maps**: AA Suite's media side has a **Dashboard** item.
 Started, the card next to the map shows speed, trip cost, economy and
@@ -275,8 +281,8 @@ When another app takes the screen (Maps, the reversing camera) the open page
 **From the phone plugged into the car**: in any app, **Share → AA Suite**. If the
 car is not connected yet, the link waits and opens as soon as it is.
 
-A place shared from Google Maps, or an address, goes to AA Suite's navigator, if
-the build has the map key (see [Map and dashboard](#map-and-dashboard)).
+A place shared from Google Maps, or an address, goes to AA Suite's navigator
+(see [Map and dashboard](#map-and-dashboard)).
 
 YouTube videos open in the YouTube mode, everything else in the browser. If you
 are not signed in, YouTube first asks who is watching: tap *Watch as guest* and
@@ -358,7 +364,7 @@ when the car takes the screen back they go on without one.
 | `input/` | Accessibility (tap, swipe, back, home), media keys, rotation lock, brightness saver |
 | `share/` | Sharing from the phone, the HTTP server for the passenger's and parsing of the received text |
 | `setup/` | Phone-side setup activity, site sign-in, bookmarks, phone apps, preferences |
-| `navigation/` | Google's navigator: the map in the car, destinations, turns for Android Auto |
+| `navigation/` | The navigator: the map in the car, destinations, turns for Android Auto |
 | `vehicle/` | The car's and the trip's data: Android Auto, GPS, barometer, weather; the dashboard in the media card |
 
 The dashboards are SVG pages in `app/src/main/assets/dashboard/`, one file per style.
@@ -404,14 +410,6 @@ need the WebView to hold the focus, which it never does inside a `Presentation`.
 Release signing reads `keystore/keystore.properties` and its keystore, both kept
 out of version control; without them the signing config is simply skipped and
 debug builds still work.
-
-The map uses a Google Maps Platform key with the **Navigation SDK** API,
-restricted to the app (package name and SHA-1) and with a daily request cap. It
-goes in the same file, never in the repository:
-
-```properties
-mapsApiKey=YOUR_KEY
-```
 
 ## One-time phone setup
 
@@ -473,8 +471,8 @@ node app/src/test/js/web-media.test.js         # the pages' media controls
   cause has not been isolated yet
 - **Dashboard, consumption:** it is an estimate. It counts hills, but not wind,
   load or air conditioning, and is as good as the average typed on the phone
-- **Map, costs:** the navigator uses the key of whoever builds the app. Google
-  counts every destination: the first 1,000 a month are free, then they are paid
+- **Map:** no live traffic and no speed cameras. Map and routes come from free
+  services without guarantees, and do not load without a network
 - **Dashboard next to Maps:** there is one card, so music and the dashboard do not
   fit together. Unless AA Suite was opened in the car at least once, speed and
   the car's data may not come through

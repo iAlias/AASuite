@@ -49,7 +49,7 @@ enum class Mode(
         DashboardPane, { DashboardScreen(it) },
     ),
 
-    // Google's navigator, opened from the dashboard: there is no room in the menu.
+    // The navigator, opened from the dashboard: there is no room in the menu.
     MAP(
         R.string.menu_map, R.string.menu_map, R.drawable.ic_map,
         MapPane, { MapScreen(it) },

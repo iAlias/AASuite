@@ -1,6 +1,6 @@
 # Norme sulla privacy — AA Mirror
 
-Ultimo aggiornamento: 13 dicembre 2026
+Ultimo aggiornamento: 22 dicembre 2026
 
 AA Mirror è un'applicazione sperimentale per uso personale che duplica lo
 schermo del telefono sul display Android Auto del veicolo.
@@ -10,7 +10,7 @@ schermo del telefono sul display Android Auto del veicolo.
 AA Mirror **non raccoglie alcun dato personale** e non contiene analytics,
 pubblicità né SDK di terze parti di tracciamento. Oltre ai siti aperti
 dall'utente, l'app comunica con il servizio del meteo e, solo quando si usa la
-mappa, con il navigatore di Google, nei limiti descritti sotto.
+mappa, con i servizi di OpenStreetMap, nei limiti descritti sotto.
 
 ## Registrazione dello schermo
 
@@ -36,7 +36,7 @@ Auto e solo se l'auto li condivide, modello, velocità, carburante,
 contachilometri, posizione, bussola e sensori di movimento; dal telefono, GPS e
 barometro. Velocità, carburante, contachilometri e posizione richiedono il
 consenso dell'utente. Questi dati restano sul telefono, tranne la posizione
-approssimata usata per il meteo.
+approssimata usata per il meteo e quella usata per la mappa, come spiegato sotto.
 
 Il GPS è usato solo mentre l'app è aperta sul display dell'auto, con qualunque
 modalità, o mentre il cruscotto è avviato nella scheda multimediale accanto a
@@ -57,14 +57,15 @@ quel momento non viene inviato più nulla.
 
 ## Mappa e navigazione
 
-La mappa sul display dell'auto è il navigatore di Google (Google Maps Platform,
-Navigation SDK), che si attiva accettando sul telefono le condizioni di Google.
-Mentre la mappa è aperta, il navigatore riceve la posizione del telefono e la
-destinazione scelta per calcolare il percorso e guidare. Come spiega la finestra
-delle condizioni, Google raccoglie anche posizione e percorso per migliorare
-Google Maps, senza associarli all'account o al dispositivo, secondo le proprie
-norme sulla privacy (policies.google.com/privacy). AA Mirror non conserva né
-invia altrove questi dati. Per trovare un indirizzo
+La mappa sul display dell'auto usa i dati di OpenStreetMap. Mentre è aperta, l'app
+scarica da OpenFreeMap (openfreemap.org) i riquadri della zona mostrata. Quando si
+sceglie una destinazione, invia posizione di partenza, eventuale direzione di
+marcia e destinazione al server dei percorsi dell'associazione FOSSGIS
+(routing.openstreetmap.de), che le conserva nel proprio registro delle richieste;
+lo stesso accade se si cambia strada. Non vengono inviati nome, account o
+identificativi del telefono; come ogni sito, i due servizi vedono l'indirizzo
+internet da cui arriva la richiesta. Le indicazioni a voce sono lette dalla
+sintesi vocale del telefono. Per trovare un indirizzo
 l'app usa il servizio di ricerca dei luoghi di Android, che lo invia ai server di
 Google; un link breve di Google Maps condiviso viene aperto una volta per
 leggerne il posto. Le ultime cinque destinazioni restano sul telefono, per

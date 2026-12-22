@@ -24,21 +24,6 @@
         android:layout_marginTop="8dp"
         android:textSize="13sp" />
 
-    <TextView
-        android:id="@+id/txt_nav"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:textSize="16sp" />
-
-    <Button
-        android:id="@+id/btn_nav_terms"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:visibility="gone"
-        android:text="@string/btn_nav_terms" />
-
     <Button
         android:id="@+id/btn_capture"
         android:layout_width="match_parent"

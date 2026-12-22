@@ -2,65 +2,59 @@ package com.viami.aamirror.navigation
 
 import androidx.car.app.model.Distance
 import androidx.car.app.navigation.model.Maneuver
-import com.google.android.libraries.mapsplatform.turnbyturn.model.NavInfo
-import com.google.android.libraries.mapsplatform.turnbyturn.model.NavState
-import com.google.android.libraries.mapsplatform.turnbyturn.model.StepInfo
+import com.viami.aamirror.core.Place
+import com.viami.aamirror.core.RouteStep
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.google.android.libraries.mapsplatform.turnbyturn.model.Maneuver as Turn
+import java.util.Locale
 
 class TurnsTest {
 
-    private fun info(turn: Int, exit: Int? = null, meters: Int = 250) = NavInfo.builder()
-        .setNavState(NavState.ENROUTE)
-        .setCurrentStep(
-            StepInfo.builder()
-                .setManeuver(turn)
-                .setRoundaboutTurnNumber(exit)
-                .setFullInstructionText("Svolta a destra in Via Roma")
-                .setFullRoadName("Via Roma")
-                .build()
-        )
-        .setDistanceToCurrentStepMeters(meters)
-        .setTimeToFinalDestinationSeconds(600)
-        .setDistanceToFinalDestinationMeters(12_345)
-        .build()
-
-    private fun maneuver(info: NavInfo) = Turns.routing(info)!!.currentStep!!.maneuver!!
+    private fun type(type: String, modifier: String, exit: Int? = null) =
+        Turns.type(RouteStep(0.0, type, modifier, exit, "", 0.0))
 
     @Test
-    fun `a plain turn keeps its side`() {
-        assertEquals(Maneuver.TYPE_TURN_NORMAL_RIGHT, maneuver(info(Turn.TURN_RIGHT)).type)
-        assertEquals(Maneuver.TYPE_U_TURN_LEFT, maneuver(info(Turn.TURN_U_TURN_COUNTERCLOCKWISE)).type)
+    fun `a turn keeps its side`() {
+        assertEquals(Maneuver.TYPE_TURN_NORMAL_RIGHT, type("turn", "right"))
+        assertEquals(Maneuver.TYPE_TURN_SLIGHT_LEFT, type("turn", "slight left"))
+        assertEquals(Maneuver.TYPE_OFF_RAMP_NORMAL_RIGHT, type("off ramp", "slight right"))
+        assertEquals(Maneuver.TYPE_STRAIGHT, type("something new", ""))
     }
 
     @Test
     fun `a roundabout gives its exit, or just the way round without one`() {
-        val second = maneuver(info(Turn.ROUNDABOUT_RIGHT_COUNTERCLOCKWISE, exit = 2))
-        assertEquals(Maneuver.TYPE_ROUNDABOUT_ENTER_AND_EXIT_CCW, second.type)
-        assertEquals(2, second.roundaboutExitNumber)
-        assertEquals(Maneuver.TYPE_ROUNDABOUT_ENTER_AND_EXIT_CW, maneuver(info(Turn.ROUNDABOUT_STRAIGHT_CLOCKWISE, 1)).type)
-        assertEquals(Maneuver.TYPE_ROUNDABOUT_ENTER_CW, maneuver(info(Turn.ROUNDABOUT_LEFT_CLOCKWISE)).type)
+        assertEquals(Maneuver.TYPE_ROUNDABOUT_ENTER_AND_EXIT_CCW, type("roundabout", "right", 2))
+        assertEquals(Maneuver.TYPE_ROUNDABOUT_ENTER_CCW, type("roundabout", "right"))
     }
 
     @Test
     fun `distances read as a driver reads them`() {
-        assertEquals(250.0, Turns.routing(info(Turn.STRAIGHT, meters = 247))!!.currentDistance!!.displayDistance, 0.0)
-        val km = Turns.routing(info(Turn.STRAIGHT, meters = 1_480))!!.currentDistance!!
+        assertEquals(250.0, Turns.distance(247.0).displayDistance, 0.0)
+        val km = Turns.distance(1_480.0)
         assertEquals(1.5, km.displayDistance, 0.0)
         assertEquals(Distance.UNIT_KILOMETERS_P1, km.displayUnit)
-        val left = Turns.estimate(info(Turn.STRAIGHT))!!
-        assertEquals(12.0, left.remainingDistance!!.displayDistance, 0.0)
-        assertEquals(600L, left.remainingTimeSeconds)
+        assertEquals(12.0, Turns.distance(12_345.0).displayDistance, 0.0)
     }
 
     @Test
-    fun `rerouting shows the wait, and no step shows nothing`() {
-        val rerouting = NavInfo.builder().setNavState(NavState.REROUTING).build()
-        assertTrue(Turns.routing(rerouting)!!.isLoading)
-        assertNull(Turns.routing(NavInfo.builder().setNavState(NavState.STOPPED).build()))
+    fun `no guidance shows nothing`() {
         assertNull(Turns.routing(null))
+        assertNull(Turns.estimate(null))
+    }
+
+    @Test
+    fun `asks for the way with a point in any language`() {
+        val before = Locale.getDefault()
+        Locale.setDefault(Locale.ITALY)
+        try {
+            assertEquals(
+                "https://routing.openstreetmap.de/routed-car/route/v1/driving/9.190000,45.464200;12.500000,41.900000" +
+                    "?overview=full&geometries=geojson&steps=true&bearings=350,60;",
+                Router.address(45.4642, 9.19, -10f, Place("Roma", 41.9, 12.5)),
+            )
+        } finally {
+            Locale.setDefault(before)
+        }
     }
 }

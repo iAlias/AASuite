@@ -9,7 +9,6 @@ import androidx.core.content.ContextCompat
 import com.viami.aamirror.R
 import com.viami.aamirror.core.MapsLink
 import com.viami.aamirror.core.SharedTextParser
-import com.viami.aamirror.navigation.Navigation
 import com.viami.aamirror.navigation.Places
 import kotlin.concurrent.thread
 
@@ -24,7 +23,7 @@ class ShareActivity : Activity() {
         val text = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
         val url = SharedTextParser.firstUrl(text)
         when {
-            Navigation.available(this) && (url == null || MapsLink.isMaps(url)) && text.isNotBlank() ->
+            (url == null || MapsLink.isMaps(url)) && text.isNotBlank() ->
                 guide(applicationContext, text)
             url != null -> {
                 ShareInbox.publish(url)

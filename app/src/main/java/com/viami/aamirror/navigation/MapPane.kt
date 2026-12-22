@@ -1,110 +1,82 @@
 package com.viami.aamirror.navigation
 
-import android.annotation.SuppressLint
+import android.Manifest
 import android.content.Context
-import android.graphics.Color
-import android.view.Gravity
+import android.content.pm.PackageManager
+import android.os.Handler
+import android.os.Looper
 import android.view.View
-import android.view.ViewGroup.LayoutParams.MATCH_PARENT
-import android.widget.FrameLayout
-import android.widget.TextView
-import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.GoogleMap
-import com.google.android.libraries.navigation.NavigationViewForAuto
+import androidx.core.content.ContextCompat
+import com.viami.aamirror.R
+import com.viami.aamirror.browser.MapDisplay
+import com.viami.aamirror.car.MirrorCarAppService
+import com.viami.aamirror.car.Mode
 import com.viami.aamirror.car.Pane
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
+import com.viami.aamirror.car.Stage
+import com.viami.aamirror.vehicle.VehicleMonitor
+import org.json.JSONArray
+import org.json.JSONObject
 
-/**
- * Google's map on the car screen, with the route and the car on it. Until the
- * navigator is there the car shows what it waits for instead of an empty map.
- * Main thread only.
- */
-object MapPane : Pane {
-    private var box: FrameLayout? = null
-    private var message: TextView? = null
-    private var view: NavigationViewForAuto? = null
-    private var map: GoogleMap? = null
-    private var scope: CoroutineScope? = null
-    private var app: Context? = null
+/** The map: a page of the app's own like the dashboard, told where the car is. */
+object MapPane : Pane by MapDisplay {
+    private const val REFRESH_MS = 500L
+
+    private val clock = Handler(Looper.getMainLooper())
+    private lateinit var app: Context
+
+    /** A steady beat rather than a listener, as for the dashboard: the page may still be loading. */
+    private val beat = object : Runnable {
+        override fun run() {
+            VehicleMonitor.mapOpen = Stage.isVisible
+            if (Stage.isVisible) {
+                MapDisplay.run("window.show?show(${state()}):-1") { drawn ->
+                    // Not there yet, or without this route: also after the page started over.
+                    if (drawn != "-1" && drawn != "${Navigation.routeId}") draw()
+                }
+            }
+            clock.postDelayed(this, REFRESH_MS)
+        }
+    }
 
     override fun open(context: Context): View {
         app = context.applicationContext
-        Navigation.start(context)
-        val text = TextView(context).apply {
-            gravity = Gravity.CENTER
-            textSize = 36f
-            setTextColor(Color.WHITE)
-            setPadding(96, 0, 96, 0)
-        }
-        val frame = FrameLayout(context).apply {
-            setBackgroundColor(Color.BLACK)
-            addView(text, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        }
-        box = frame
-        message = text
-        scope = MainScope().also { it.launch { Navigation.waitingFor.collect { show(context, it) } } }
-        return frame
+        clock.post(beat)
+        return MapDisplay.open(context)
     }
-
-    private fun show(context: Context, waiting: Int?) {
-        if (waiting != null) {
-            message?.setText(waiting)
-            message?.visibility = View.VISIBLE
-            return
-        }
-        if (view != null) return
-        message?.visibility = View.GONE
-        NavigationViewForAuto(context).also {
-            // Added to a window already made: it does not get the lifecycle by itself.
-            it.onCreate(null)
-            it.onStart()
-            it.onResume()
-            it.getMapAsync { ready ->
-                map = ready
-                follow()
-            }
-            box?.addView(it, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-            view = it
-        }
-    }
-
-    override fun resize(width: Int, height: Int, whole: Boolean) = Unit
 
     override fun close() {
-        scope?.cancel()
-        scope = null
+        clock.removeCallbacks(beat)
+        VehicleMonitor.mapOpen = false
         // Nobody would see where to turn.
         Navigation.stop()
-        view?.run {
-            onPause()
-            onStop()
-            onDestroy()
-        }
-        view = null
-        map = null
-        box = null
-        message = null
+        MapDisplay.close()
     }
 
-    /** Dragging lets the map go; a tap brings the car back in the middle, or tries the navigator again. */
-    override fun tap(x: Float, y: Float) {
-        if (Navigation.isReady) follow() else app?.let(Navigation::retry)
+    private fun draw() {
+        val points = Navigation.route?.points.orEmpty()
+            .joinToString(",", "[", "]") { (latitude, longitude) -> "[$longitude,$latitude]" }
+        MapDisplay.run("draw(${Navigation.routeId},$points)")
     }
 
-    override fun scroll(distanceX: Float, distanceY: Float) {
-        map?.moveCamera(CameraUpdateFactory.scrollBy(distanceX, distanceY))
+    private fun state(): JSONObject {
+        val fix = VehicleMonitor.fix.value
+        val now = VehicleMonitor.state.value
+        return JSONObject()
+            .put("latitude", fix?.latitude)
+            .put("longitude", fix?.longitude)
+            .put("bearing", now.bearing ?: now.heading)
+            .put("kmh", now.kmh)
+            .put("dark", Navigation.isDark)
+            .put("notice", notice(fix != null)?.let(app::getString))
+            .put("inset", JSONArray(Stage.margins(Mode.MAP)))
     }
 
-    /**
-     * Only with the navigator there: the map refuses, and the app goes down.
-     * The navigator starts only with the position allowed, and taking that
-     * back ends the app.
-     */
-    @SuppressLint("MissingPermission")
-    fun follow() {
-        if (Navigation.isReady) map?.followMyLocation(GoogleMap.CameraPerspective.TILTED)
+    /** Why the car is not on the map; the map itself shows anyway. */
+    private fun notice(located: Boolean): Int? = when {
+        located -> null
+        ContextCompat.checkSelfPermission(app, Manifest.permission.ACCESS_FINE_LOCATION) !=
+            PackageManager.PERMISSION_GRANTED -> R.string.nav_location
+        !MirrorCarAppService.holdsLocation -> R.string.dashboard_open_phone
+        else -> R.string.nav_waiting_position
     }
 }
